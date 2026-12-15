@@ -83,7 +83,7 @@ def ask(system, user):
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
             "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         try:
-            parts = []
+            parts, done = [], False
             with urllib.request.urlopen(req, timeout=300) as r:
                 for raw in r:
                     line = raw.decode("utf-8", "replace").strip()
@@ -92,8 +92,14 @@ def ask(system, user):
                     ev = json.loads(line[6:])
                     if ev.get("type") == "content_block_delta" and ev["delta"].get("type") == "text_delta":
                         parts.append(ev["delta"]["text"])
+                    elif ev.get("type") == "message_stop":
+                        done = True
                     elif ev.get("type") == "error":
                         raise ConnectionError(ev["error"].get("message", "stream error"))
+            if not done:
+                # The connection closed before the answer finished: a partial
+                # answer would be graded as the model's, so ask again.
+                raise ConnectionError("stream ended before message_stop")
             return "".join(parts)
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 529) and attempt < 5:

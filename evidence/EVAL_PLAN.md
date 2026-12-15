@@ -53,7 +53,5 @@ Then one card per claim:
 Then a short limits paragraph, in numbers: zero real users, the interval, the data's years, and the next real test, with the metric and threshold that would change the conclusion.
 
 ## Changes after the first run
-<None yet. Each change: the date, what changed, and why.>
-
-## Changes after the first run
 - 15 Dec 2026 20:05 IST, secondary metric added. At this point the "none" and "docs" test-slice runs had started (their pass/fail lines had been seen) and no "ours" answer existed. The primary metric and success rule above are unchanged. Secondary metric: compile rate, the share of tasks where the model's non-test files type-check with `gno lint` on their own (the original tests removed), since tests that reach into package internals can fail for reasons unrelated to the language. Reported with a Wilson interval per condition and the same paired bootstrap (seed 20261215, 10,000 resamples) for ours minus docs; it is reported as secondary and never replaces the primary result.
+- 15 Dec 2026 21:45 IST, harness fix, no change to tasks, prompts, metrics or the success rule. The streaming client returned whatever text had arrived when a connection closed early, so some answers were cut off mid-file and graded as the model's work. It now waits for the stream's message_stop event and asks again otherwise. Rows whose answer was empty or had an odd number of code fences were removed from every condition (none 7, docs 8 on the test slice; none 2, docs 3, ours 3 on the building slice; originals kept outside the repo) and are rerun with the fixed client. No "ours" test-slice answer existed at this point.
