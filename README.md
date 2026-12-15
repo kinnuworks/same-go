@@ -11,9 +11,9 @@ Gno.land says that if you can read Go, you can read and write Gno. Same Go puts 
 
 1. Open the page. You don't need a wallet. The chain computes the table as the page loads and stamps it with the block height: 57 of the 63 habits give the same answer, and the 6 that don't are listed first, each with a note.
 2. Click a habit to see real Go's answer and Gno's answer side by side.
-3. Open the eight-question check (`:quiz`). Pick same, differs or won't compile for each habit and send one transaction. The chain scores you by running the experiments again, and your best score goes on the board.
-4. With a Gno wallet, click Visit, then Visit through the relay. The first time you are both the caller and the signer. The second time the caller is the relay realm's address and you are only the signer.
-5. Open `:gno` for the Gno essentials (ufmt, avl.Tree, crossing functions, tests), or `:llms.txt` for everything as plain text, ready to paste into an AI coding agent.
+3. Open the [eight-question check](https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v5:quiz). Pick same, differs or won't compile for each habit and send one transaction. The chain scores you by running the experiments again, and your best score goes on the board.
+4. With a Gno wallet, click Visit, then Visit through the relay. Go has nothing like this: in Gno a function that changes state can ask who called it, and access checks are built on that answer. The first time you are both the caller and the signer. The second time the caller is the relay realm's address and you are only the signer.
+5. Open the [Gno essentials](https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v5:gno) (ufmt, avl.Tree, crossing functions, tests), or the same as [plain text](https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v5:llms.txt), ready to paste into an AI coding agent.
 
 ## How it uses Gno
 

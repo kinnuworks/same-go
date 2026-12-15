@@ -14,6 +14,18 @@ type row struct {
 	same bool
 }
 
+// panicWordingOnly counts the differences where both sides panic and only
+// the message text differs.
+func panicWordingOnly(rows []row) int {
+	n := 0
+	for _, r := range rows {
+		if !r.same && strings.HasPrefix(r.go_, "panic: ") && strings.HasPrefix(r.gno, "panic: ") {
+			n++
+		}
+	}
+	return n
+}
+
 // runAll runs every experiment now, on the chain, and pairs it with real Go's answer.
 func runAll() []row {
 	rows := make([]row, 0, len(experiments))
@@ -79,7 +91,7 @@ func renderHome(onlyDiff bool) string {
 	name := realmName()
 	var b strings.Builder
 	b.WriteString("# Same Go\n\n")
-	b.WriteString("Does your Go work here? Each row is one Go habit, run twice: by real Go (" + goVersion + "), and by this chain just now, while the page loaded.\n\n")
+	b.WriteString("Does your Go work here? Each row is one Go habit, a thing Go programmers count on (map order, nil maps, integer division, defer), run twice: by real Go (" + goVersion + "), and by this chain just now, while the page loaded.\n\n")
 	b.WriteString("**" + strconv.Itoa(same) + " of " + strconv.Itoa(len(rows)) + " Go habits give the same answer in Gno.** Computed on " + stamp() + ".\n\n")
 	b.WriteString("[Only the differences](/r/" + name + ":diff) · [The Gno essentials](/r/" + name + ":gno) · [Plain text for AI agents](/r/" + name + ":llms.txt) · **[Test yourself: the eight-question check](/r/" + name + ":quiz)**\n\n")
 	header := "| | Go habit | Real Go | Gno, computed now |\n|---|---|---|---|\n"
@@ -90,7 +102,11 @@ func renderHome(onlyDiff bool) string {
 		}
 		return "| " + mark + " | [" + r.e.habit + "](/r/" + name + ":x/" + r.e.id + ") | " + cell(r.go_) + " | " + cell(r.gno) + " |\n"
 	}
-	b.WriteString("## The " + strconv.Itoa(len(rows)-same) + " that differ\n\n" + header)
+	b.WriteString("## The " + strconv.Itoa(len(rows)-same) + " that differ\n\n")
+	if w := panicWordingOnly(rows); w > 0 {
+		b.WriteString(strconv.Itoa(w) + " of them panic in both and differ only in the message, which matters if your code or your tests compare panic text. The rest behave differently.\n\n")
+	}
+	b.WriteString(header)
 	for _, r := range rows {
 		if !r.same {
 			b.WriteString(line(r))
