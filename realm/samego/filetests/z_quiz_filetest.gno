@@ -20,7 +20,7 @@ func main(cur realm) {
 	println(strings.Contains(card, "# 8 of 8 on the Same Go check"))
 	println(strings.Contains(card, "best of 2 tries"))
 	board := samego.Render("quiz")
-	println(strings.Contains(board, "1 addresses have answered, 2 tries in all."))
+	println(strings.Contains(board, "1 address has answered, 2 tries in all."))
 	println(strings.Contains(board, "<gno-form exec=\"Quiz\">"))
 }
 
