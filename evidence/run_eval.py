@@ -67,7 +67,7 @@ def ask(system, user):
     for line in open(os.path.join(HERE, ".env")):
         if line.startswith("ANTHROPIC_API_KEY="):
             key = line.split("=", 1)[1].strip().strip('"')
-    body = json.dumps({"model": MODEL, "max_tokens": 16000, "temperature": 0, "system": system,
+    body = json.dumps({"model": MODEL, "max_tokens": 16000, "system": system,
                        "messages": [{"role": "user", "content": user}]}).encode()
     for attempt in range(5):
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
@@ -80,7 +80,7 @@ def ask(system, user):
             if e.code in (429, 500, 529) and attempt < 4:
                 time.sleep(20 * (attempt + 1))
                 continue
-            raise SystemExit(f"API error {e.code}")
+            raise SystemExit(f"API error {e.code}: {e.read().decode()[:300]}")
 
 
 def grade(t, files):

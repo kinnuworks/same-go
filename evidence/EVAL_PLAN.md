@@ -25,7 +25,7 @@ Does an AI model write Gno packages that pass their own tests more often when gi
 On the test slice, our page's pass rate beats the docs baseline's, and the low end of the 95% paired-bootstrap interval of the difference (ours minus docs) is above zero. If it isn't, we report the result as it is, and the claim becomes "no measurable gain".
 
 ## Models and seeds
-- Models: an AI model, the same one for all three conditions, temperature 0, one attempt per task, the same system prompt apart from the context block.
+- Models: an AI model, the same one for all three conditions, its default sampling (amended 15 Dec 2026 19:40 IST, before any model answer existed: the API rejects a temperature setting for this model, so the first calls of all conditions failed and nothing was recorded), one attempt per task, the same system prompt apart from the context block.
 - Seeds: bootstrap seed 20261215; 10,000 resamples.
 
 ## How results are reported
