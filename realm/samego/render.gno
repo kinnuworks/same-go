@@ -80,7 +80,8 @@ func plain(s string) string {
 
 // Render serves the page. Paths: "" (every experiment), "diff" (only the
 // differences), "x/<id>" (one experiment), "llms.txt" (plain text for AI agents),
-// "gno" (the Gno essentials), "quiz" (the eight-question check) and "quiz/<address>" (one address's score).
+// "gno" (the Gno essentials), "quiz" (the eight-question check), "quiz/<address>" (one address's score)
+// and "you/<address>" (everything one address did here).
 func Render(path string) string {
 	switch {
 	case path == "":
@@ -93,6 +94,10 @@ func Render(path string) string {
 		return renderEssentials()
 	case path == "quiz":
 		return renderQuiz()
+	case strings.HasPrefix(path, "you/"):
+		return renderYou(strings.TrimPrefix(path, "you/"))
+	case path == "you" || strings.HasPrefix(path, "you?"):
+		return renderYou(queryAddr(path))
 	case strings.HasPrefix(path, "quiz/"):
 		return renderCard(strings.TrimPrefix(path, "quiz/"))
 	case strings.HasPrefix(path, "x/"):
@@ -158,8 +163,10 @@ func renderHome(onlyDiff bool) string {
 	}
 	b.WriteString(renderTx())
 	b.WriteString(renderRechecks())
+	b.WriteString(renderActivity())
 	b.WriteString("\n" + renderRefusals())
-	b.WriteString("\nEvery Gno answer above comes from the code in [experiments.gno](/r/" + name + "$source&file=experiments.gno), run by the chain on each page view. Real Go's answers come from the same snippets run with `go run` and are stored in [goresults.gno](/r/" + name + "$source&file=goresults.gno). Both halves are generated from one file, [snippets/experiments.txt](https://github.com/kinnuworks/same-go/blob/main/snippets/experiments.txt).\n")
+	b.WriteString("\nEvery Gno answer above comes from the code in [experiments.gno](/r/" + name + "$source&file=experiments.gno), run by the chain on each page view. Real Go's answers come from the same snippets run with `go run` and are stored in [goresults.gno](/r/" + name + "$source&file=goresults.gno). Both halves are generated from one file, [snippets/experiments.txt](https://github.com/kinnuworks/same-go/blob/main/snippets/experiments.txt).\n\n")
+	b.WriteString("Every Gno answer on this page is pinned by a test, [pinned_test.gno](/r/" + name + "$source&file=pinned_test.gno), so a chain upgrade that changes one fails the build. [CI](https://github.com/kinnuworks/same-go/actions/workflows/check.yml) reruns real Go, `gno lint` and every Gno test on each commit.\n")
 	return b.String()
 }
 

@@ -58,6 +58,7 @@ func Recheck(cur realm) string {
 		rechecks = rechecks[len(rechecks)-10:]
 	}
 	totalRechecks++
+	record(c.by, "recheck")
 	return "rechecked: " + strconv.Itoa(c.same) + " of " + strconv.Itoa(len(rows)) + " give the same answer; Gno's answers " + c.digest + ", " + note + ", at block " + strconv.FormatInt(c.height, 10)
 }
 

@@ -73,8 +73,22 @@ func lookup(id string) (answer, habit, detail string, ok bool) {
 	return "", "", "", false
 }
 
+// normalize reads one answer. The form sends "won't compile"; from gnokey,
+// "wont-compile" saves quoting the apostrophe. Case and spaces don't matter.
+func normalize(a string) (string, bool) {
+	switch strings.ToLower(strings.TrimSpace(a)) {
+	case ansSame:
+		return ansSame, true
+	case ansDiffers:
+		return ansDiffers, true
+	case "won't compile", ansWontCompile:
+		return ansWontCompile, true
+	}
+	return "", false
+}
+
 // Quiz scores your eight answers. Each answer is "same", "differs" or
-// "wont-compile". Your best score is kept, with your address, on the
+// "won't compile" ("wont-compile" also works). Your best score is kept, with your address, on the
 // leaderboard.
 func Quiz(cur realm, q1, q2, q3, q4, q5, q6, q7, q8 string) string {
 	answers := []string{q1, q2, q3, q4, q5, q6, q7, q8}
@@ -82,9 +96,9 @@ func Quiz(cur realm, q1, q2, q3, q4, q5, q6, q7, q8 string) string {
 	right := 0
 	var wrong, said []string
 	for i, id := range quizIDs {
-		a := strings.TrimSpace(answers[i])
-		if a != ansSame && a != ansDiffers && a != ansWontCompile {
-			panic("question " + strconv.Itoa(i+1) + ": answer same, differs or wont-compile, not " + strconv.Quote(a))
+		a, ok := normalize(answers[i])
+		if !ok {
+			panic("question " + strconv.Itoa(i+1) + ": answer same, differs or won't compile, not " + strconv.Quote(answers[i]))
 		}
 		if t, _, _ := truth(id); a == t {
 			right++
@@ -104,6 +118,7 @@ func Quiz(cur realm, q1, q2, q3, q4, q5, q6, q7, q8 string) string {
 	}
 	scores.Set(addr, s)
 	place(s)
+	record(addr, "quiz")
 	return "You got " + strconv.Itoa(right) + " of " + strconv.Itoa(len(quizIDs)) + ". Your card: /r/" + realmName() + ":quiz/" + addr
 }
 
@@ -147,9 +162,9 @@ func renderQuiz() string {
 	for i, id := range quizIDs {
 		_, habit, _ := truth(id)
 		q := "q" + strconv.Itoa(i+1)
-		b.WriteString("  <gno-input name=\"" + q + "\" type=\"radio\" value=\"same\" description=\"" + strconv.Itoa(i+1) + ". " + habit + "\" />\n")
-		b.WriteString("  <gno-input name=\"" + q + "\" type=\"radio\" value=\"differs\" />\n")
-		b.WriteString("  <gno-input name=\"" + q + "\" type=\"radio\" value=\"wont-compile\" />\n")
+		b.WriteString("  <gno-input name=\"" + q + "\" type=\"radio\" value=\"same\" placeholder=\"Gno gives Go's answer\" description=\"" + strconv.Itoa(i+1) + ". " + habit + "\" />\n")
+		b.WriteString("  <gno-input name=\"" + q + "\" type=\"radio\" value=\"differs\" placeholder=\"Gno gives another answer\" />\n")
+		b.WriteString("  <gno-input name=\"" + q + "\" type=\"radio\" value=\"won't compile\" placeholder=\"Gno's compiler rejects it\" />\n")
 	}
 	b.WriteString("</gno-form>\n\n")
 	b.WriteString(renderBoard())
