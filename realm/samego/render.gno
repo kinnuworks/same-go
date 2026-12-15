@@ -76,31 +76,53 @@ func realmName() string {
 func renderHome(onlyDiff bool) string {
 	rows := runAll()
 	same := countSame(rows)
+	name := realmName()
 	var b strings.Builder
 	b.WriteString("# Same Go\n\n")
 	b.WriteString("Does your Go work here? Each row is one Go habit, run twice: by real Go (" + goVersion + "), and by this chain just now, while the page loaded.\n\n")
 	b.WriteString("**" + strconv.Itoa(same) + " of " + strconv.Itoa(len(rows)) + " Go habits give the same answer in Gno.** Computed on " + stamp() + ".\n\n")
-	if onlyDiff {
-		b.WriteString("Showing only the differences. [Show every experiment](/r/" + realmName() + ")\n\n")
-	} else {
-		b.WriteString("Differences first. [Only the differences](/r/" + realmName() + ":diff) · [The Gno essentials](/r/" + realmName() + ":gno) · [Plain text for AI agents](/r/" + realmName() + ":llms.txt) · **[Test yourself: the eight-question check](/r/" + realmName() + ":quiz)**\n\n")
+	b.WriteString("[Only the differences](/r/" + name + ":diff) · [The Gno essentials](/r/" + name + ":gno) · [Plain text for AI agents](/r/" + name + ":llms.txt) · **[Test yourself: the eight-question check](/r/" + name + ":quiz)**\n\n")
+	header := "| | Go habit | Real Go | Gno, computed now |\n|---|---|---|---|\n"
+	line := func(r row) string {
+		mark := "same"
+		if !r.same {
+			mark = "**differs**"
+		}
+		return "| " + mark + " | [" + r.e.habit + "](/r/" + name + ":x/" + r.e.id + ") | " + cell(r.go_) + " | " + cell(r.gno) + " |\n"
 	}
-	b.WriteString("| | Go habit | Real Go | Gno, computed now |\n|---|---|---|---|\n")
-	for _, pass := range []bool{false, true} {
-		for _, r := range rows {
-			if r.same != pass || (onlyDiff && r.same) {
-				continue
-			}
-			mark := "same"
-			if !r.same {
-				mark = "**differs**"
-			}
-			b.WriteString("| " + mark + " | [" + r.e.habit + "](/r/" + realmName() + ":x/" + r.e.id + ") | " + cell(r.go_) + " | " + cell(r.gno) + " |\n")
+	b.WriteString("## The " + strconv.Itoa(len(rows)-same) + " that differ\n\n" + header)
+	for _, r := range rows {
+		if !r.same {
+			b.WriteString(line(r))
 		}
 	}
-	b.WriteString("\n" + renderTx())
+	if onlyDiff {
+		b.WriteString("\n[Show every experiment](/r/" + name + ")\n")
+		return b.String()
+	}
+	b.WriteString("\n## The " + strconv.Itoa(same) + " that match\n\n")
+	var groups []string
+	seen := map[string]bool{}
+	for _, r := range rows {
+		if r.same && !seen[r.e.group] {
+			seen[r.e.group] = true
+			groups = append(groups, r.e.group)
+		}
+	}
+	for _, g := range groups {
+		n := 0
+		var t strings.Builder
+		for _, r := range rows {
+			if r.same && r.e.group == g {
+				n++
+				t.WriteString(line(r))
+			}
+		}
+		b.WriteString("<gno-details summary=\"" + g + ": " + strconv.Itoa(n) + " match\">\n\n" + header + t.String() + "\n</gno-details>\n\n")
+	}
+	b.WriteString(renderTx())
 	b.WriteString("\n" + renderRefusals())
-	b.WriteString("\nEvery Gno answer above comes from the code in [experiments.gno](/r/" + realmName() + "$source&file=experiments.gno), run by the chain on each page view. Real Go's answers come from the same snippets run with `go run` and are stored in [goresults.gno](/r/" + realmName() + "$source&file=goresults.gno).\n")
+	b.WriteString("\nEvery Gno answer above comes from the code in [experiments.gno](/r/" + name + "$source&file=experiments.gno), run by the chain on each page view. Real Go's answers come from the same snippets run with `go run` and are stored in [goresults.gno](/r/" + name + "$source&file=goresults.gno). Both halves are generated from one file, [snippets/experiments.txt](https://github.com/kinnuworks/same-go/blob/main/snippets/experiments.txt).\n")
 	return b.String()
 }
 
