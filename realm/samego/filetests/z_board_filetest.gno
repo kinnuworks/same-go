@@ -31,7 +31,7 @@ func main(cur realm) {
 	samego.Quiz(cross(cur), "same", "differs", "wont-compile", "same", "differs", "wont-compile", "same", "wont-compile")
 	board = samego.Render("quiz")
 	println(strings.Index(board, "g1jg8mtu") < strings.Index(board, "g1dmt3sa"))
-	println(strings.Count(board, "g1dmt3sa"))
+	println(strings.Count(board, ":quiz/g1dmt3sa"))
 }
 
 // Output:
