@@ -30,7 +30,7 @@ func main(cur realm) {
 	println(strings.Contains(none, "hasn't sent a transaction here yet"))
 	// The home page counts the addresses that have used it.
 	home := samego.Render("")
-	println(strings.Contains(home, "1 address has sent 5 transactions here"))
+	println(strings.Contains(home, "1 address has signed 5 transactions here"))
 }
 
 // Output:

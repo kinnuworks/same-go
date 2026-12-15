@@ -118,3 +118,29 @@ func TestYouPageRejectsNonAddresses(t *testing.T) {
 		t.Errorf("you page echoed a bad path: %s", out)
 	}
 }
+
+// The address form's value arrives URL-encoded: a pasted space comes as "+"
+// or "%20" and must not make a real address fail.
+func TestYouFormValueIsDecoded(t *testing.T) {
+	const a = "g1dmt3sa5ucvecxuhf3j6ne5r0e3z4x7h6c03xc0"
+	for _, path := range []string{"you?addr=" + a, "you?addr=+" + a + "+", "you?addr=%20" + a, "you?x=1&addr=" + a} {
+		if got := queryAddr(path); got != a {
+			t.Errorf("queryAddr(%q) = %q, want %q", path, got, a)
+		}
+	}
+	if got := queryAddr("you?addr=%3Cb%3E"); got != "<b>" {
+		t.Errorf("queryAddr should decode %%3C, got %q", got)
+	}
+}
+
+// The bare form page shows the form, not an empty "isn't an address" line.
+func TestYouPageWithoutAnAddress(t *testing.T) {
+	out := Render("you")
+	if strings.Contains(out, "``") || !strings.Contains(out, `<gno-form path="you">`) {
+		t.Errorf("bare you page: %s", out)
+	}
+	none := Render("you/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5")
+	if !strings.Contains(none, `<gno-form path="you">`) {
+		t.Errorf("the nothing-yet page should offer the form too")
+	}
+}
