@@ -72,7 +72,9 @@ def context(cond):
 
 def ask(system, user):
     """One answer, streamed (long answers can outlast a plain request). Retries
-    on rate limits, overload and dropped connections; the answer is the text only."""
+    on rate limits, overload and dropped connections. Returns the text and the
+    API's stop reason: "max_tokens" means the model used the whole output budget
+    (thinking included), and that answer is graded as it stands."""
     key = None
     for line in open(os.path.join(HERE, ".env")):
         if line.startswith("ANTHROPIC_API_KEY="):
@@ -83,7 +85,7 @@ def ask(system, user):
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
             "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         try:
-            parts, done = [], False
+            parts, done, stop = [], False, None
             with urllib.request.urlopen(req, timeout=300) as r:
                 for raw in r:
                     line = raw.decode("utf-8", "replace").strip()
@@ -92,6 +94,8 @@ def ask(system, user):
                     ev = json.loads(line[6:])
                     if ev.get("type") == "content_block_delta" and ev["delta"].get("type") == "text_delta":
                         parts.append(ev["delta"]["text"])
+                    elif ev.get("type") == "message_delta":
+                        stop = ev["delta"].get("stop_reason") or stop
                     elif ev.get("type") == "message_stop":
                         done = True
                     elif ev.get("type") == "error":
@@ -100,7 +104,7 @@ def ask(system, user):
                 # The connection closed before the answer finished: a partial
                 # answer would be graded as the model's, so ask again.
                 raise ConnectionError("stream ended before message_stop")
-            return "".join(parts)
+            return "".join(parts), stop
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 529) and attempt < 5:
                 time.sleep(20 * (attempt + 1))
@@ -161,12 +165,12 @@ def run(cond):
             continue
         text, names = task_text(t)
         user = (f"Reference material:\n<context>\n{ctx}\n</context>\n\n" if ctx else "") + text
-        answer = ask(SYSTEM, user)
+        answer, stop = ask(SYSTEM, user)
         files = parse(answer)
         passed, tail = grade(t, files) if files else (False, "no files in answer")
         rec = {"dir": t["dir"], "condition": cond, "model": MODEL, "passed": passed, "files": sorted(files),
                "context_sha256": hashlib.sha256(ctx.encode()).hexdigest(), "context_chars": len(ctx),
-               "answer": answer, "grader_tail": tail}
+               "answer": answer, "stop_reason": stop, "grader_tail": tail}
         with open(out_path, "a") as fh:
             fh.write(json.dumps(rec) + "\n")
         print(cond, t["dir"], "PASS" if passed else "fail", flush=True)
