@@ -265,7 +265,7 @@ return strings.Join(out, " ")
 
 === defer-arg-eval
 group: Errors and panics
-habit: A deferred call's arguments are evaluated when defer runs, not when the call does
+habit: A deferred call's arguments are evaluated at the defer statement, not when the deferred call runs
 code:
 out := ""
 func() {
@@ -377,7 +377,7 @@ return strings.Join(out, " ")
 
 === closure-counter
 group: Functions
-habit: A closure keeps its own copy of the variables it captured
+habit: A closure keeps the variables it captured alive between calls
 code:
 next := func() func() int {
 	n := 0
@@ -537,7 +537,7 @@ return base64.StdEncoding.EncodeToString([]byte("Same Go"))
 
 === seeded-rand
 group: Standard library
-habit: A seeded PCG generator gives the same numbers every time
+habit: A seeded PCG generator gives the same numbers every time (math/rand/v2 in Go, math/rand in Gno)
 note: Same numbers, different import: Go's generator is math/rand/v2, Gno's is math/rand with the same v2 API.
 code:
 r := rand.New(rand.NewPCG(1, 2))

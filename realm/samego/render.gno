@@ -55,7 +55,27 @@ func stamp() string {
 }
 
 func cell(s string) string {
-	return "`" + strings.ReplaceAll(s, "|", "\\|") + "`"
+	s = strings.ReplaceAll(s, "|", "\\|")
+	if strings.Contains(s, "`") {
+		// A longer fence, with spaces, keeps backticks in the text inside one code span.
+		return "`` " + s + " ``"
+	}
+	return "`" + s + "`"
+}
+
+// plain keeps only the characters a page path or address can have, so a path
+// echoed back onto the page can't add Markdown of its own.
+func plain(s string) string {
+	var b strings.Builder
+	for _, c := range s {
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '/' || c == '.' {
+			b.WriteRune(c)
+		}
+		if b.Len() >= 64 {
+			break
+		}
+	}
+	return b.String()
 }
 
 // Render serves the page. Paths: "" (every experiment), "diff" (only the
@@ -78,7 +98,7 @@ func Render(path string) string {
 	case strings.HasPrefix(path, "x/"):
 		return renderOne(strings.TrimPrefix(path, "x/"))
 	}
-	return "# Not found\n\nNo page at `" + path + "`. [Back to Same Go](/r/" + realmName() + ")\n"
+	return "# Not found\n\nNo page at `" + plain(path) + "`. [Back to Same Go](/r/" + realmName() + ")\n"
 }
 
 func realmName() string {
@@ -158,14 +178,15 @@ func renderOne(id string) string {
 		if r.e.note != "" {
 			b.WriteString(r.e.note + "\n\n")
 		}
+		b.WriteString("The code the chain just ran:\n\n```go\n" + r.e.code + "\n```\n\n")
 		if r.e.goOnly {
 			b.WriteString("The Go side runs its own version of this code, for the reason in the note above.\n\n")
 		}
-		b.WriteString("Group: " + r.e.group + ". Computed on " + stamp() + ". The code is the `" + r.e.id + "` entry in [experiments.gno](/r/" + realmName() + "$source&file=experiments.gno).\n\n")
+		b.WriteString("Group: " + r.e.group + ". Computed on " + stamp() + ". Helpers it calls are in [experiments.gno](/r/" + realmName() + "$source&file=experiments.gno); the same snippet runs in Go from [snippets/experiments.txt](https://github.com/kinnuworks/same-go/blob/main/snippets/experiments.txt).\n\n")
 		b.WriteString("[Back to every experiment](/r/" + realmName() + ")\n")
 		return b.String()
 	}
-	return "# Not found\n\nNo experiment called `" + id + "`. [Back to Same Go](/r/" + realmName() + ")\n"
+	return "# Not found\n\nNo experiment called `" + plain(id) + "`. [Back to Same Go](/r/" + realmName() + ")\n"
 }
 
 func renderLLMs() string {

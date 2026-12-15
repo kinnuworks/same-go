@@ -23,6 +23,7 @@ type experiment struct {
 	group  string
 	habit  string // the Go habit, as a Go developer would say it
 	note   string // what to know when the two answers differ
+	code   string // the snippet as written, shown on the habit's page
 	goOnly bool   // the Go side runs its own version (see the note)
 	run    func() string
 }
@@ -81,6 +82,7 @@ var experiments = []experiment{
 		id: "map-order", group: "Maps and slices",
 		habit: "Ranging over a map gives keys in no fixed order",
 		note:  "Gno ranges over a map in insertion order, every time. That's what lets every validator compute the same result. Don't rely on either behaviour if your code must also run in Go.",
+		code:  "seen := map[string]bool{}\nfor i := 0; i < 50; i++ {\n\tm := map[string]int{}\n\tfor _, k := range []string{\"c\", \"a\", \"b\", \"e\", \"d\"} {\n\t\tm[k] = 1\n\t}\n\tvar order []string\n\tfor k := range m {\n\t\torder = append(order, k)\n\t}\n\tseen[strings.Join(order, \" \")] = true\n}\nif len(seen) == 1 {\n\tfor k := range seen {\n\t\treturn \"same order every time: \" + k\n\t}\n}\nreturn \"order changes between loops\"",
 		run: func() string {
 			seen := map[string]bool{}
 			for i := 0; i < 50; i++ {
@@ -105,6 +107,7 @@ var experiments = []experiment{
 	{
 		id: "map-missing-key", group: "Maps and slices",
 		habit: "Reading a missing map key gives the zero value, and the comma-ok form says it wasn't there",
+		code:  "m := map[string]int{\"a\": 1}\nv, ok := m[\"b\"]\nreturn strconv.Itoa(v) + \" \" + strconv.FormatBool(ok)",
 		run: func() string {
 			m := map[string]int{"a": 1}
 			v, ok := m["b"]
@@ -114,6 +117,7 @@ var experiments = []experiment{
 	{
 		id: "delete-during-range", group: "Maps and slices",
 		habit: "Deleting map keys while ranging over the map is safe",
+		code:  "m := map[int]bool{1: true, 2: true, 3: true, 4: true}\nfor k := range m {\n\tdelete(m, k)\n}\nreturn strconv.Itoa(len(m)) + \" left\"",
 		run: func() string {
 			m := map[int]bool{1: true, 2: true, 3: true, 4: true}
 			for k := range m {
@@ -126,6 +130,7 @@ var experiments = []experiment{
 		id: "nil-map-write", group: "Maps and slices",
 		habit: "Writing to a nil map panics",
 		note:  "Both panic. The message differs: Gno says \"uninitialized map index\". Make the map with make() before writing, as in Go.",
+		code:  "return catch(func() string {\n\tvar m map[string]int\n\tm[\"a\"] = 1\n\treturn \"no panic\"\n})",
 		run: func() string {
 			return catch(func() string {
 				var m map[string]int
@@ -137,6 +142,7 @@ var experiments = []experiment{
 	{
 		id: "map-is-shared", group: "Maps and slices",
 		habit: "A map passed to a function is shared: the function's writes show in the caller",
+		code:  "m := map[string]int{}\nset := func(mm map[string]int) { mm[\"x\"] = 7 }\nset(m)\nreturn strconv.Itoa(m[\"x\"])",
 		run: func() string {
 			m := map[string]int{}
 			set := func(mm map[string]int) { mm["x"] = 7 }
@@ -147,6 +153,7 @@ var experiments = []experiment{
 	{
 		id: "nil-slice-append", group: "Maps and slices",
 		habit: "A nil slice has length 0 and append works on it",
+		code:  "var s []int\nbefore := s == nil\ns = append(s, 1)\nreturn strconv.FormatBool(before) + \" \" + strconv.Itoa(len(s))",
 		run: func() string {
 			var s []int
 			before := s == nil
@@ -157,6 +164,7 @@ var experiments = []experiment{
 	{
 		id: "append-alias", group: "Maps and slices",
 		habit: "append reuses spare capacity, so two appends can share memory",
+		code:  "a := make([]int, 3, 10)\nb := append(a, 1)\nc := append(a, 2)\n_ = c\nreturn strconv.Itoa(b[3])",
 		run: func() string {
 			a := make([]int, 3, 10)
 			b := append(a, 1)
@@ -168,6 +176,7 @@ var experiments = []experiment{
 	{
 		id: "subslice-shares", group: "Maps and slices",
 		habit: "A subslice shares the array: writing through it changes the original",
+		code:  "a := []int{1, 2, 3, 4}\ns := a[1:3]\ns[0] = 9\nreturn strconv.Itoa(a[1])",
 		run: func() string {
 			a := []int{1, 2, 3, 4}
 			s := a[1:3]
@@ -178,6 +187,7 @@ var experiments = []experiment{
 	{
 		id: "full-slice-expr", group: "Maps and slices",
 		habit: "A full slice expression a[i:j:k] caps capacity, so append copies instead of overwriting",
+		code:  "a := []int{1, 2, 3}\ns := a[0:1:1]\ns = append(s, 9)\nreturn strconv.Itoa(a[1]) + \" \" + strconv.Itoa(s[1])",
 		run: func() string {
 			a := []int{1, 2, 3}
 			s := a[0:1:1]
@@ -188,6 +198,7 @@ var experiments = []experiment{
 	{
 		id: "slice-param-append", group: "Maps and slices",
 		habit: "append inside a function doesn't change the caller's slice length",
+		code:  "s := make([]int, 1, 4)\nadd := func(x []int) { x = append(x, 5) }\nadd(s)\nreturn strconv.Itoa(len(s))",
 		run: func() string {
 			s := make([]int, 1, 4)
 			add := func(x []int) { x = append(x, 5) }
@@ -198,6 +209,7 @@ var experiments = []experiment{
 	{
 		id: "copy-count", group: "Maps and slices",
 		habit: "copy copies the shorter length and returns it",
+		code:  "dst := make([]int, 2)\nreturn strconv.Itoa(copy(dst, []int{1, 2, 3, 4, 5}))",
 		run: func() string {
 			dst := make([]int, 2)
 			return strconv.Itoa(copy(dst, []int{1, 2, 3, 4, 5}))
@@ -206,6 +218,7 @@ var experiments = []experiment{
 	{
 		id: "int8-overflow", group: "Numbers",
 		habit: "Integers wrap around silently on overflow",
+		code:  "var x int8 = 127\nx++\nreturn strconv.Itoa(int(x))",
 		run: func() string {
 			var x int8 = 127
 			x++
@@ -215,6 +228,7 @@ var experiments = []experiment{
 	{
 		id: "uint-underflow", group: "Numbers",
 		habit: "Unsigned integers wrap below zero",
+		code:  "var u uint64\nu--\nreturn strconv.FormatUint(u, 10)",
 		run: func() string {
 			var u uint64
 			u--
@@ -224,6 +238,7 @@ var experiments = []experiment{
 	{
 		id: "shift-wrap", group: "Numbers",
 		habit: "Shifting bits out of a fixed-size integer drops them",
+		code:  "var x uint8 = 1\nn := 8\nx <<= n\nreturn strconv.Itoa(int(x))",
 		run: func() string {
 			var x uint8 = 1
 			n := 8
@@ -234,6 +249,7 @@ var experiments = []experiment{
 	{
 		id: "int-size", group: "Numbers",
 		habit: "int is 64 bits on a 64-bit machine",
+		code:  "return strconv.Itoa(strconv.IntSize) + \" bits\"",
 		run: func() string {
 			return strconv.Itoa(strconv.IntSize) + " bits"
 		},
@@ -241,6 +257,7 @@ var experiments = []experiment{
 	{
 		id: "int-div-negative", group: "Numbers",
 		habit: "Integer division truncates toward zero, and % takes the dividend's sign",
+		code:  "a, b := -7, 2\nreturn strconv.Itoa(a/b) + \" \" + strconv.Itoa(a%b)",
 		run: func() string {
 			a, b := -7, 2
 			return strconv.Itoa(a/b) + " " + strconv.Itoa(a%b)
@@ -249,6 +266,7 @@ var experiments = []experiment{
 	{
 		id: "float-to-int", group: "Numbers",
 		habit: "Converting a float to an int truncates toward zero",
+		code:  "a, b := 2.9, -2.9\nreturn strconv.Itoa(int(a)) + \" \" + strconv.Itoa(int(b))",
 		run: func() string {
 			a, b := 2.9, -2.9
 			return strconv.Itoa(int(a)) + " " + strconv.Itoa(int(b))
@@ -257,6 +275,7 @@ var experiments = []experiment{
 	{
 		id: "float-const-sum", group: "Numbers",
 		habit: "Constant arithmetic is exact: 0.1+0.2 written as constants is 0.3",
+		code:  "return strconv.FormatFloat(0.1+0.2, 'g', -1, 64)",
 		run: func() string {
 			return strconv.FormatFloat(0.1+0.2, 'g', -1, 64)
 		},
@@ -264,6 +283,7 @@ var experiments = []experiment{
 	{
 		id: "float-var-sum", group: "Numbers",
 		habit: "float64 arithmetic rounds: 0.1+0.2 held in variables is not 0.3",
+		code:  "a, b := 0.1, 0.2\nreturn strconv.FormatFloat(a+b, 'g', -1, 64)",
 		run: func() string {
 			a, b := 0.1, 0.2
 			return strconv.FormatFloat(a+b, 'g', -1, 64)
@@ -272,6 +292,7 @@ var experiments = []experiment{
 	{
 		id: "float-div-zero", group: "Numbers",
 		habit: "Float division by zero gives infinity, not a panic",
+		code:  "a, b := 1.0, 0.0\nreturn strconv.FormatFloat(a/b, 'g', -1, 64)",
 		run: func() string {
 			a, b := 1.0, 0.0
 			return strconv.FormatFloat(a/b, 'g', -1, 64)
@@ -280,6 +301,7 @@ var experiments = []experiment{
 	{
 		id: "nan-equal", group: "Numbers",
 		habit: "NaN is not equal to itself",
+		code:  "n := math.NaN()\nreturn strconv.FormatBool(n == n)",
 		run: func() string {
 			n := math.NaN()
 			return strconv.FormatBool(n == n)
@@ -288,6 +310,7 @@ var experiments = []experiment{
 	{
 		id: "float-format-round", group: "Numbers",
 		habit: "Formatting 1.005 to two places gives 1.00, because 1.005 isn't exact in binary",
+		code:  "return strconv.FormatFloat(1.005, 'f', 2, 64)",
 		run: func() string {
 			return strconv.FormatFloat(1.005, 'f', 2, 64)
 		},
@@ -295,6 +318,7 @@ var experiments = []experiment{
 	{
 		id: "parse-hex", group: "Numbers",
 		habit: "strconv.ParseInt reads other bases",
+		code:  "n, _ := strconv.ParseInt(\"ff\", 16, 64)\nreturn strconv.FormatInt(n, 10)",
 		run: func() string {
 			n, _ := strconv.ParseInt("ff", 16, 64)
 			return strconv.FormatInt(n, 10)
@@ -303,6 +327,7 @@ var experiments = []experiment{
 	{
 		id: "atoi-error", group: "Errors and panics",
 		habit: "strconv.Atoi on bad input returns an error saying what failed",
+		code:  "_, err := strconv.Atoi(\"12a\")\nreturn err.Error()",
 		run: func() string {
 			_, err := strconv.Atoi("12a")
 			return err.Error()
@@ -312,6 +337,7 @@ var experiments = []experiment{
 		id: "divide-by-zero", group: "Errors and panics",
 		habit: "Integer division by zero panics, and recover catches it",
 		note:  "Both panic and both recover. Only the error text differs, so match on the panic, never on its message.",
+		code:  "return catch(func() string {\n\ta, b := 1, 0\n\treturn strconv.Itoa(a / b)\n})",
 		run: func() string {
 			return catch(func() string {
 				a, b := 1, 0
@@ -323,6 +349,7 @@ var experiments = []experiment{
 		id: "index-out-of-range", group: "Errors and panics",
 		habit: "Indexing past the end of a slice panics",
 		note:  "Both panic and both recover. Gno words it \"slice index out of bounds: 5 (len=3)\", so tests that match Go's exact message fail here.",
+		code:  "return catch(func() string {\n\ts := []int{1, 2, 3}\n\ti := 5\n\treturn strconv.Itoa(s[i])\n})",
 		run: func() string {
 			return catch(func() string {
 				s := []int{1, 2, 3}
@@ -335,6 +362,7 @@ var experiments = []experiment{
 		id: "nil-pointer", group: "Errors and panics",
 		habit: "Dereferencing a nil pointer panics",
 		note:  "Both panic and both recover. Gno's message is shorter (\"nil pointer dereference\"), so match on the panic, never on its text.",
+		code:  "return catch(func() string {\n\tvar p *box\n\treturn strconv.Itoa(p.n)\n})",
 		run: func() string {
 			return catch(func() string {
 				var p *box
@@ -345,6 +373,7 @@ var experiments = []experiment{
 	{
 		id: "defer-order", group: "Errors and panics",
 		habit: "Deferred calls run last-in, first-out",
+		code:  "var out []string\nfunc() {\n\tfor i := 1; i <= 3; i++ {\n\t\tdefer func(n int) { out = append(out, strconv.Itoa(n)) }(i)\n\t}\n}()\nreturn strings.Join(out, \" \")",
 		run: func() string {
 			var out []string
 			func() {
@@ -357,7 +386,8 @@ var experiments = []experiment{
 	},
 	{
 		id: "defer-arg-eval", group: "Errors and panics",
-		habit: "A deferred call's arguments are evaluated when defer runs, not when the call does",
+		habit: "A deferred call's arguments are evaluated at the defer statement, not when the deferred call runs",
+		code:  "out := \"\"\nfunc() {\n\tx := 1\n\tdefer func(n int) { out = strconv.Itoa(n) }(x)\n\tx = 2\n}()\nreturn out",
 		run: func() string {
 			out := ""
 			func() {
@@ -371,6 +401,7 @@ var experiments = []experiment{
 	{
 		id: "recover-named-return", group: "Errors and panics",
 		habit: "A deferred recover can set a named result",
+		code:  "return strconv.Itoa(recoverTo42(true))",
 		run: func() string {
 			return strconv.Itoa(recoverTo42(true))
 		},
@@ -378,6 +409,7 @@ var experiments = []experiment{
 	{
 		id: "errors-new-equal", group: "Errors and panics",
 		habit: "Two errors.New calls with the same text are different errors",
+		code:  "return strconv.FormatBool(errors.New(\"x\") == errors.New(\"x\"))",
 		run: func() string {
 			return strconv.FormatBool(errors.New("x") == errors.New("x"))
 		},
@@ -385,6 +417,7 @@ var experiments = []experiment{
 	{
 		id: "errors-is-unwrap", group: "Errors and panics",
 		habit: "errors.Is follows Unwrap to find a wrapped error",
+		code:  "base := errors.New(\"not found\")\nvar err error = &wrapped{base}\nreturn strconv.FormatBool(errors.Is(err, base)) + \", \" + err.Error()",
 		run: func() string {
 			base := errors.New("not found")
 			var err error = &wrapped{base}
@@ -394,6 +427,7 @@ var experiments = []experiment{
 	{
 		id: "string-len", group: "Strings",
 		habit: "len counts bytes, not characters",
+		code:  "return strconv.Itoa(len(\"héllo\")) + \" bytes, \" + strconv.Itoa(utf8.RuneCountInString(\"héllo\")) + \" runes\"",
 		run: func() string {
 			return strconv.Itoa(len("héllo")) + " bytes, " + strconv.Itoa(utf8.RuneCountInString("héllo")) + " runes"
 		},
@@ -401,6 +435,7 @@ var experiments = []experiment{
 	{
 		id: "range-string", group: "Strings",
 		habit: "Ranging over a string steps by rune, giving byte offsets",
+		code:  "var idx []string\nfor i := range \"héllo\" {\n\tidx = append(idx, strconv.Itoa(i))\n}\nreturn strings.Join(idx, \" \")",
 		run: func() string {
 			var idx []string
 			for i := range "héllo" {
@@ -412,6 +447,7 @@ var experiments = []experiment{
 	{
 		id: "invalid-utf8", group: "Strings",
 		habit: "Ranging over invalid UTF-8 gives the replacement rune U+FFFD",
+		code:  "for _, r := range \"\\xff\" {\n\treturn strconv.Itoa(int(r))\n}\nreturn \"no rune\"",
 		run: func() string {
 			for _, r := range "\xff" {
 				return strconv.Itoa(int(r))
@@ -422,6 +458,7 @@ var experiments = []experiment{
 	{
 		id: "bytes-copy", group: "Strings",
 		habit: "Converting a string to []byte copies it, so the string never changes",
+		code:  "s := \"hello\"\nb := []byte(s)\nb[0] = 'j'\nreturn s + \" \" + string(b)",
 		run: func() string {
 			s := "hello"
 			b := []byte(s)
@@ -432,6 +469,7 @@ var experiments = []experiment{
 	{
 		id: "rune-to-string", group: "Strings",
 		habit: "string(rune) gives the character, not the number",
+		code:  "return string(rune(9731))",
 		run: func() string {
 			return string(rune(9731))
 		},
@@ -439,6 +477,7 @@ var experiments = []experiment{
 	{
 		id: "string-compare", group: "Strings",
 		habit: "Strings compare by bytes, so \"Z\" sorts before \"a\"",
+		code:  "return strconv.FormatBool(\"Z\" < \"a\") + \" \" + strconv.FormatBool(\"apple\" < \"banana\")",
 		run: func() string {
 			return strconv.FormatBool("Z" < "a") + " " + strconv.FormatBool("apple" < "banana")
 		},
@@ -446,6 +485,7 @@ var experiments = []experiment{
 	{
 		id: "sort-strings", group: "Strings",
 		habit: "sort.Strings orders by byte value, capitals first",
+		code:  "s := []string{\"pear\", \"Apple\", \"fig\"}\nsort.Strings(s)\nreturn strings.Join(s, \" \")",
 		run: func() string {
 			s := []string{"pear", "Apple", "fig"}
 			sort.Strings(s)
@@ -455,6 +495,7 @@ var experiments = []experiment{
 	{
 		id: "to-upper", group: "Strings",
 		habit: "strings.ToUpper maps rune by rune, so ß stays ß",
+		code:  "return strings.ToUpper(\"straße\")",
 		run: func() string {
 			return strings.ToUpper("straße")
 		},
@@ -462,6 +503,7 @@ var experiments = []experiment{
 	{
 		id: "fields-split", group: "Strings",
 		habit: "strings.Fields drops empty parts; strings.Split keeps them",
+		code:  "return strconv.Itoa(len(strings.Fields(\" a  b \"))) + \" \" + strconv.Itoa(len(strings.Split(\",a,\", \",\")))",
 		run: func() string {
 			return strconv.Itoa(len(strings.Fields(" a  b "))) + " " + strconv.Itoa(len(strings.Split(",a,", ",")))
 		},
@@ -469,6 +511,7 @@ var experiments = []experiment{
 	{
 		id: "loop-var-capture", group: "Functions",
 		habit: "Each loop iteration gets its own variable (Go 1.22 and later)",
+		code:  "var fs []func() int\nfor i := 0; i < 3; i++ {\n\tfs = append(fs, func() int { return i })\n}\nvar out []string\nfor _, f := range fs {\n\tout = append(out, strconv.Itoa(f()))\n}\nreturn strings.Join(out, \" \")",
 		run: func() string {
 			var fs []func() int
 			for i := 0; i < 3; i++ {
@@ -483,7 +526,8 @@ var experiments = []experiment{
 	},
 	{
 		id: "closure-counter", group: "Functions",
-		habit: "A closure keeps its own copy of the variables it captured",
+		habit: "A closure keeps the variables it captured alive between calls",
+		code:  "next := func() func() int {\n\tn := 0\n\treturn func() int { n++; return n }\n}()\nnext()\nnext()\nreturn strconv.Itoa(next())",
 		run: func() string {
 			next := func() func() int {
 				n := 0
@@ -497,6 +541,7 @@ var experiments = []experiment{
 	{
 		id: "method-value", group: "Functions",
 		habit: "A method value with a value receiver copies the receiver when it is taken",
+		code:  "c := counter{n: 1}\nf := c.get\nc.n = 2\nreturn strconv.Itoa(f())",
 		run: func() string {
 			c := counter{n: 1}
 			f := c.get
@@ -507,6 +552,7 @@ var experiments = []experiment{
 	{
 		id: "pointer-receiver", group: "Functions",
 		habit: "A pointer-receiver method changes the original value",
+		code:  "c := counter{n: 1}\nc.inc()\nreturn strconv.Itoa(c.n)",
 		run: func() string {
 			c := counter{n: 1}
 			c.inc()
@@ -516,6 +562,7 @@ var experiments = []experiment{
 	{
 		id: "variadic", group: "Functions",
 		habit: "A slice spreads into a variadic call with ...",
+		code:  "sum := func(xs ...int) int {\n\tt := 0\n\tfor _, x := range xs {\n\t\tt += x\n\t}\n\treturn t\n}\nreturn strconv.Itoa(sum([]int{1, 2, 3}...))",
 		run: func() string {
 			sum := func(xs ...int) int {
 				t := 0
@@ -530,6 +577,7 @@ var experiments = []experiment{
 	{
 		id: "switch-fallthrough", group: "Functions",
 		habit: "switch cases don't fall through unless you write fallthrough",
+		code:  "out := \"\"\nswitch 1 {\ncase 1:\n\tout += \"one \"\n\tfallthrough\ncase 2:\n\tout += \"two \"\ncase 3:\n\tout += \"three\"\n}\nreturn strings.TrimSpace(out)",
 		run: func() string {
 			out := ""
 			switch 1 {
@@ -547,6 +595,7 @@ var experiments = []experiment{
 	{
 		id: "labeled-break", group: "Functions",
 		habit: "A labeled break leaves the outer loop",
+		code:  "n := 0\nouter:\nfor i := 0; i < 3; i++ {\n\tfor j := 0; j < 3; j++ {\n\t\tif j == 1 {\n\t\t\tbreak outer\n\t\t}\n\t\tn++\n\t}\n}\nreturn strconv.Itoa(n)",
 		run: func() string {
 			n := 0
 		outer:
@@ -564,6 +613,7 @@ var experiments = []experiment{
 	{
 		id: "nil-interface", group: "Types",
 		habit: "An interface holding a nil pointer is not nil",
+		code:  "var p *box\nvar i interface{} = p\nreturn strconv.FormatBool(i != nil)",
 		run: func() string {
 			var p *box
 			var i interface{} = p
@@ -573,6 +623,7 @@ var experiments = []experiment{
 	{
 		id: "type-assert-ok", group: "Types",
 		habit: "A failed comma-ok type assertion gives the zero value instead of panicking",
+		code:  "var i interface{} = \"text\"\nn, ok := i.(int)\nreturn strconv.Itoa(n) + \" \" + strconv.FormatBool(ok)",
 		run: func() string {
 			var i interface{} = "text"
 			n, ok := i.(int)
@@ -582,6 +633,7 @@ var experiments = []experiment{
 	{
 		id: "interface-equal", group: "Types",
 		habit: "Interfaces holding equal values of the same type compare equal",
+		code:  "var a, b interface{} = 3, 3\nvar c interface{} = int64(3)\nreturn strconv.FormatBool(a == b) + \" \" + strconv.FormatBool(a == c)",
 		run: func() string {
 			var a, b interface{} = 3, 3
 			var c interface{} = int64(3)
@@ -591,6 +643,7 @@ var experiments = []experiment{
 	{
 		id: "embedded-method", group: "Types",
 		habit: "An embedded struct's methods are promoted to the outer struct",
+		code:  "o := outer{counter{n: 4}}\nreturn strconv.Itoa(o.get())",
 		run: func() string {
 			o := outer{counter{n: 4}}
 			return strconv.Itoa(o.get())
@@ -599,6 +652,7 @@ var experiments = []experiment{
 	{
 		id: "array-copy", group: "Types",
 		habit: "Arrays are values: assigning one copies it",
+		code:  "a := [3]int{1, 2, 3}\nb := a\nb[0] = 9\nreturn strconv.Itoa(a[0])",
 		run: func() string {
 			a := [3]int{1, 2, 3}
 			b := a
@@ -609,6 +663,7 @@ var experiments = []experiment{
 	{
 		id: "struct-copy", group: "Types",
 		habit: "Assigning a struct copies it",
+		code:  "a := point{X: 1}\nb := a\nb.X = 2\nreturn strconv.Itoa(a.X)",
 		run: func() string {
 			a := point{X: 1}
 			b := a
@@ -619,6 +674,7 @@ var experiments = []experiment{
 	{
 		id: "struct-equal", group: "Types",
 		habit: "Structs with comparable fields compare with ==",
+		code:  "return strconv.FormatBool(point{1, 2} == point{1, 2})",
 		run: func() string {
 			return strconv.FormatBool(point{1, 2} == point{1, 2})
 		},
@@ -626,6 +682,7 @@ var experiments = []experiment{
 	{
 		id: "struct-map-key", group: "Types",
 		habit: "A struct can be a map key",
+		code:  "m := map[point]string{{1, 2}: \"found\"}\nreturn m[point{1, 2}]",
 		run: func() string {
 			m := map[point]string{{1, 2}: "found"}
 			return m[point{1, 2}]
@@ -634,6 +691,7 @@ var experiments = []experiment{
 	{
 		id: "iota", group: "Types",
 		habit: "iota counts up inside a const block",
+		code:  "const (\n\tA = iota * 10\n\tB\n\tC\n)\nreturn strconv.Itoa(A) + \" \" + strconv.Itoa(B) + \" \" + strconv.Itoa(C)",
 		run: func() string {
 			const (
 				A = iota * 10
@@ -646,6 +704,7 @@ var experiments = []experiment{
 	{
 		id: "sha256", group: "Standard library",
 		habit: "crypto/sha256 gives the same hash as anywhere else",
+		code:  "sum := sha256.Sum256([]byte(\"gno\"))\nreturn hex.EncodeToString(sum[:8])",
 		run: func() string {
 			sum := sha256.Sum256([]byte("gno"))
 			return hex.EncodeToString(sum[:8])
@@ -654,14 +713,16 @@ var experiments = []experiment{
 	{
 		id: "base64", group: "Standard library",
 		habit: "encoding/base64 encodes as usual",
+		code:  "return base64.StdEncoding.EncodeToString([]byte(\"Same Go\"))",
 		run: func() string {
 			return base64.StdEncoding.EncodeToString([]byte("Same Go"))
 		},
 	},
 	{
 		id: "seeded-rand", group: "Standard library",
-		habit: "A seeded PCG generator gives the same numbers every time",
+		habit: "A seeded PCG generator gives the same numbers every time (math/rand/v2 in Go, math/rand in Gno)",
 		note:  "Same numbers, different import: Go's generator is math/rand/v2, Gno's is math/rand with the same v2 API.",
+		code:  "r := rand.New(rand.NewPCG(1, 2))\nreturn strconv.Itoa(r.IntN(1000)) + \" \" + strconv.Itoa(r.IntN(1000))",
 		run: func() string {
 			r := rand.New(rand.NewPCG(1, 2))
 			return strconv.Itoa(r.IntN(1000)) + " " + strconv.Itoa(r.IntN(1000))
@@ -670,6 +731,7 @@ var experiments = []experiment{
 	{
 		id: "time-format", group: "Time",
 		habit: "A fixed time formats the same way in RFC 3339",
+		code:  "return time.Date(2026, 12, 18, 1, 0, 0, 0, time.UTC).Format(time.RFC3339)",
 		run: func() string {
 			return time.Date(2026, 12, 18, 1, 0, 0, 0, time.UTC).Format(time.RFC3339)
 		},
@@ -677,6 +739,7 @@ var experiments = []experiment{
 	{
 		id: "time-zone", group: "Time",
 		habit: "time.LoadLocation knows the IANA time zones",
+		code:  "loc, err := time.LoadLocation(\"Asia/Kolkata\")\nif err != nil {\n\treturn \"error: \" + err.Error()\n}\nreturn time.Date(2026, 12, 18, 1, 0, 0, 0, time.UTC).In(loc).Format(\"15:04 MST\")",
 		run: func() string {
 			loc, err := time.LoadLocation("Asia/Kolkata")
 			if err != nil {
@@ -689,6 +752,7 @@ var experiments = []experiment{
 		id: "time-now-twice", group: "Time",
 		habit:  "time.Now reads the wall clock, so a later call returns a later time",
 		note:   "On chain, time.Now is the block's time: every call in one transaction or page view returns the same instant, so validators agree. Go's version sleeps 2 ms between the calls; Gno has no time.Sleep.",
+		code:   "a := time.Now()\nb := time.Now()\nreturn \"second call later: \" + strconv.FormatBool(b.After(a))",
 		goOnly: true,
 		run: func() string {
 			a := time.Now()

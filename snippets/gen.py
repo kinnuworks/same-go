@@ -86,7 +86,7 @@ CATCH = '''func catch(f func() string) (out string) {
 
 
 def q(s):
-    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t") + '"'
 
 
 def main():
@@ -110,12 +110,13 @@ def main():
          "// An experiment is one Go habit, written once in snippets/experiments.txt and\n"
          "// run twice: by real Go (results in goresults.gno) and here, by the chain.\n"
          "type experiment struct {\n\tid     string\n\tgroup  string\n\thabit  string // the Go habit, as a Go developer would say it\n"
-         "\tnote   string // what to know when the two answers differ\n\tgoOnly bool   // the Go side runs its own version (see the note)\n"
+         "\tnote   string // what to know when the two answers differ\n\tcode   string // the snippet as written, shown on the habit's page\n\tgoOnly bool   // the Go side runs its own version (see the note)\n"
          "\trun    func() string\n}\n", CATCH, helpers + "\n", "var experiments = []experiment{"]
     for e in es:
         n.append("\t{\n\t\tid: " + q(e["id"]) + ", group: " + q(e["group"]) + ",\n\t\thabit: " + q(e["habit"]) + ",")
         if e["note"]:
             n.append("\t\tnote: " + q(e["note"]) + ",")
+        n.append("\t\tcode: " + q(e["code"]) + ",")
         if e["go"]:
             n.append("\t\tgoOnly: true,")
         n.append("\t\trun: func() string {\n" + indent(e["code"], 3) + "\n\t\t},\n\t},")
