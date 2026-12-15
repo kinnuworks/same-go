@@ -54,3 +54,6 @@ Then a short limits paragraph, in numbers: zero real users, the interval, the da
 
 ## Changes after the first run
 <None yet. Each change: the date, what changed, and why.>
+
+## Changes after the first run
+- 15 Dec 2026 20:05 IST, secondary metric added. At this point the "none" and "docs" test-slice runs had started (their pass/fail lines had been seen) and no "ours" answer existed. The primary metric and success rule above are unchanged. Secondary metric: compile rate, the share of tasks where the model's non-test files type-check with `gno lint` on their own (the original tests removed), since tests that reach into package internals can fail for reasons unrelated to the language. Reported with a Wilson interval per condition and the same paired bootstrap (seed 20261215, 10,000 resamples) for ours minus docs; it is reported as secondary and never replaces the primary result.
