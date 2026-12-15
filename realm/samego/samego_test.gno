@@ -1,6 +1,7 @@
 package samego
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -42,6 +43,26 @@ func TestRenderHome(t *testing.T) {
 		}
 	}
 	println(out)
+}
+
+// A newcomer should learn what a habit is, and which differences are only
+// the wording of a panic, without opening a single row.
+func TestHomeExplainsHabitsAndPanicWording(t *testing.T) {
+	out := Render("")
+	wording := 0
+	for _, r := range runAll() {
+		if !r.same && strings.HasPrefix(r.go_, "panic: ") && strings.HasPrefix(r.gno, "panic: ") {
+			wording++
+		}
+	}
+	for _, want := range []string{
+		"a thing Go programmers count on",
+		strconv.Itoa(wording) + " of them panic in both and differ only in the message",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("home page is missing %q", want)
+		}
+	}
 }
 
 func TestRenderOtherPaths(t *testing.T) {
