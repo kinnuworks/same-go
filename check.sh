@@ -19,6 +19,16 @@ if [ -f evidence/EVAL_PLAN.md ] && [ -f evidence_lint.py ]; then
   python3 -I evidence_lint.py
 fi
 
+# Same Go: every experiment is written once in snippets/experiments.txt; the Go and
+# Gno files generated from it must be the committed ones (both sides run the same code).
+export GNOROOT="${GNOROOT:-$HOME/src/gno}" PATH="$PATH:$HOME/.gno/bin"
+cp go/experiments_gen.go "${TMPDIR:-/tmp}/experiments_gen.check"
+cp realm/samego/experiments.gno "${TMPDIR:-/tmp}/experiments_gno.check"
+python3 -I snippets/gen.py
+diff -u "${TMPDIR:-/tmp}/experiments_gen.check" go/experiments_gen.go
+diff -u "${TMPDIR:-/tmp}/experiments_gno.check" realm/samego/experiments.gno
+echo "check.sh: snippets ok"
+
 # Same Go: the Go half of every experiment must run under real Go and match the
 # committed results exactly (the realm shows these results next to Gno's).
 ( cd go && go vet ./... && go run . | diff -u go-results.json - )

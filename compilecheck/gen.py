@@ -21,6 +21,13 @@ INSTEAD = {
     "os-getenv": "There is no environment or file system. Read chain facts from chain/runtime (ChainID, ChainHeight).",
     "complex-numbers": "Keep the real and imaginary parts as two float64 values.",
     "reflect": "Use a type switch (switch v := x.(type)).",
+    "min-max": "Compare with if a < b. Gno's type checker rejects language features newer than Go 1.20.",
+    "clear-builtin": "Assign a new empty map, or delete the keys in a loop.",
+    "range-int": "Write the three-part loop: for i := 0; i < 10; i++.",
+    "range-func": "Pass a callback, or return a slice and range over that.",
+    "time-sleep": "Nothing waits inside a transaction. Store a deadline (block height or time) and check it in a later call.",
+    "math-big": "Use gno.land/p/onbloc/uint256/v0 or gno.land/p/onbloc/int256/v0 for 256-bit integers.",
+    "slices-sort": "Use the sort package: sort.Ints, sort.Strings, or sort.Sort with your own Less.",
 }
 
 

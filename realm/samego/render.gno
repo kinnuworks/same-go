@@ -113,6 +113,9 @@ func renderOne(id string) string {
 		if r.e.note != "" {
 			b.WriteString(r.e.note + "\n\n")
 		}
+		if r.e.goOnly {
+			b.WriteString("The Go side runs its own version of this code, for the reason in the note above.\n\n")
+		}
 		b.WriteString("Group: " + r.e.group + ". Computed on " + stamp() + ". The code is the `" + r.e.id + "` entry in [experiments.gno](/r/" + realmName() + "$source&file=experiments.gno).\n\n")
 		b.WriteString("[Back to every experiment](/r/" + realmName() + ")\n")
 		return b.String()

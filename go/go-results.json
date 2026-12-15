@@ -6,48 +6,68 @@
       "result": "order changes between loops"
     },
     {
-      "id": "int8-overflow",
-      "result": "-128"
+      "id": "map-missing-key",
+      "result": "0 false"
     },
     {
-      "id": "int-size",
-      "result": "64 bits"
-    },
-    {
-      "id": "divide-by-zero",
-      "result": "panic: runtime error: integer divide by zero"
+      "id": "delete-during-range",
+      "result": "0 left"
     },
     {
       "id": "nil-map-write",
       "result": "panic: assignment to entry in nil map"
     },
     {
+      "id": "map-is-shared",
+      "result": "7"
+    },
+    {
+      "id": "nil-slice-append",
+      "result": "true 1"
+    },
+    {
       "id": "append-alias",
       "result": "2"
     },
     {
-      "id": "string-len",
-      "result": "6 bytes, 5 runes"
+      "id": "subslice-shares",
+      "result": "9"
     },
     {
-      "id": "range-string",
-      "result": "0 1 3 4 5"
+      "id": "full-slice-expr",
+      "result": "2 9"
     },
     {
-      "id": "defer-order",
-      "result": "3 2 1"
+      "id": "slice-param-append",
+      "result": "1"
     },
     {
-      "id": "recover-named-return",
-      "result": "42"
+      "id": "copy-count",
+      "result": "2"
     },
     {
-      "id": "loop-var-capture",
-      "result": "0 1 2"
+      "id": "int8-overflow",
+      "result": "-128"
     },
     {
-      "id": "nil-interface",
-      "result": "true"
+      "id": "uint-underflow",
+      "result": "18446744073709551615"
+    },
+    {
+      "id": "shift-wrap",
+      "result": "0"
+    },
+    {
+      "id": "int-size",
+      "result": "64 bits"
+    },
+    {
+      "id": "int-div-negative",
+      "result": "-3 -1"
+    },
+    {
+      "id": "float-to-int",
+      "result": "2 -2"
     },
     {
       "id": "float-const-sum",
@@ -58,7 +78,143 @@
       "result": "0.30000000000000004"
     },
     {
+      "id": "float-div-zero",
+      "result": "+Inf"
+    },
+    {
+      "id": "nan-equal",
+      "result": "false"
+    },
+    {
+      "id": "float-format-round",
+      "result": "1.00"
+    },
+    {
+      "id": "parse-hex",
+      "result": "255"
+    },
+    {
+      "id": "atoi-error",
+      "result": "strconv.Atoi: parsing \"12a\": invalid syntax"
+    },
+    {
+      "id": "divide-by-zero",
+      "result": "panic: runtime error: integer divide by zero"
+    },
+    {
+      "id": "index-out-of-range",
+      "result": "panic: runtime error: index out of range [5] with length 3"
+    },
+    {
+      "id": "nil-pointer",
+      "result": "panic: runtime error: invalid memory address or nil pointer dereference"
+    },
+    {
+      "id": "defer-order",
+      "result": "3 2 1"
+    },
+    {
+      "id": "defer-arg-eval",
+      "result": "1"
+    },
+    {
+      "id": "recover-named-return",
+      "result": "42"
+    },
+    {
+      "id": "errors-new-equal",
+      "result": "false"
+    },
+    {
+      "id": "errors-is-unwrap",
+      "result": "true, wrapped: not found"
+    },
+    {
+      "id": "string-len",
+      "result": "6 bytes, 5 runes"
+    },
+    {
+      "id": "range-string",
+      "result": "0 1 3 4 5"
+    },
+    {
+      "id": "invalid-utf8",
+      "result": "65533"
+    },
+    {
+      "id": "bytes-copy",
+      "result": "hello jello"
+    },
+    {
+      "id": "rune-to-string",
+      "result": "☃"
+    },
+    {
+      "id": "string-compare",
+      "result": "true true"
+    },
+    {
+      "id": "sort-strings",
+      "result": "Apple fig pear"
+    },
+    {
+      "id": "to-upper",
+      "result": "STRAßE"
+    },
+    {
+      "id": "fields-split",
+      "result": "2 3"
+    },
+    {
+      "id": "loop-var-capture",
+      "result": "0 1 2"
+    },
+    {
+      "id": "closure-counter",
+      "result": "3"
+    },
+    {
+      "id": "method-value",
+      "result": "1"
+    },
+    {
+      "id": "pointer-receiver",
+      "result": "2"
+    },
+    {
+      "id": "variadic",
+      "result": "6"
+    },
+    {
+      "id": "switch-fallthrough",
+      "result": "one two"
+    },
+    {
+      "id": "labeled-break",
+      "result": "1"
+    },
+    {
+      "id": "nil-interface",
+      "result": "true"
+    },
+    {
+      "id": "type-assert-ok",
+      "result": "0 false"
+    },
+    {
+      "id": "interface-equal",
+      "result": "true false"
+    },
+    {
+      "id": "embedded-method",
+      "result": "4"
+    },
+    {
       "id": "array-copy",
+      "result": "1"
+    },
+    {
+      "id": "struct-copy",
       "result": "1"
     },
     {
@@ -66,12 +222,32 @@
       "result": "true"
     },
     {
-      "id": "sort-strings",
-      "result": "Apple fig pear"
+      "id": "struct-map-key",
+      "result": "found"
     },
     {
       "id": "iota",
       "result": "0 10 20"
+    },
+    {
+      "id": "sha256",
+      "result": "a5477a787d4a66a0"
+    },
+    {
+      "id": "base64",
+      "result": "U2FtZSBHbw=="
+    },
+    {
+      "id": "seeded-rand",
+      "result": "769 616"
+    },
+    {
+      "id": "time-format",
+      "result": "2026-12-18T01:00:00Z"
+    },
+    {
+      "id": "time-zone",
+      "result": "06:30 IST"
     },
     {
       "id": "time-now-twice",

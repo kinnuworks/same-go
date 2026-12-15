@@ -1,0 +1,604 @@
+# Every Same Go experiment, written once. snippets/gen.py turns this file into
+# go/experiments_gen.go (run by real Go) and realm/samego/experiments.gno (run by
+# the chain), so both sides always run the same code. A "go:" block replaces the
+# code on the Go side only; the page says so wherever one is used.
+#
+# Block format:
+#   === <id>
+#   group: <group>
+#   habit: <the Go habit, as a Go developer would say it>
+#   note: <what to know when the answers differ> (optional)
+#   code:
+#   <body of func() string>
+#   go: (optional)
+#   <Go-only body>
+
+=== map-order
+group: Maps and slices
+habit: Ranging over a map gives keys in no fixed order
+note: Gno ranges over a map in insertion order, every time. That's what lets every validator compute the same result. Don't rely on either behaviour if your code must also run in Go.
+code:
+seen := map[string]bool{}
+for i := 0; i < 50; i++ {
+	m := map[string]int{}
+	for _, k := range []string{"c", "a", "b", "e", "d"} {
+		m[k] = 1
+	}
+	var order []string
+	for k := range m {
+		order = append(order, k)
+	}
+	seen[strings.Join(order, " ")] = true
+}
+if len(seen) == 1 {
+	for k := range seen {
+		return "same order every time: " + k
+	}
+}
+return "order changes between loops"
+
+=== map-missing-key
+group: Maps and slices
+habit: Reading a missing map key gives the zero value, and the comma-ok form says it wasn't there
+code:
+m := map[string]int{"a": 1}
+v, ok := m["b"]
+return strconv.Itoa(v) + " " + strconv.FormatBool(ok)
+
+=== delete-during-range
+group: Maps and slices
+habit: Deleting map keys while ranging over the map is safe
+code:
+m := map[int]bool{1: true, 2: true, 3: true, 4: true}
+for k := range m {
+	delete(m, k)
+}
+return strconv.Itoa(len(m)) + " left"
+
+=== nil-map-write
+group: Maps and slices
+habit: Writing to a nil map panics
+note: Both panic. The message differs: Gno says "uninitialized map index". Make the map with make() before writing, as in Go.
+code:
+return catch(func() string {
+	var m map[string]int
+	m["a"] = 1
+	return "no panic"
+})
+
+=== map-is-shared
+group: Maps and slices
+habit: A map passed to a function is shared: the function's writes show in the caller
+code:
+m := map[string]int{}
+set := func(mm map[string]int) { mm["x"] = 7 }
+set(m)
+return strconv.Itoa(m["x"])
+
+=== nil-slice-append
+group: Maps and slices
+habit: A nil slice has length 0 and append works on it
+code:
+var s []int
+before := s == nil
+s = append(s, 1)
+return strconv.FormatBool(before) + " " + strconv.Itoa(len(s))
+
+=== append-alias
+group: Maps and slices
+habit: append reuses spare capacity, so two appends can share memory
+code:
+a := make([]int, 3, 10)
+b := append(a, 1)
+c := append(a, 2)
+_ = c
+return strconv.Itoa(b[3])
+
+=== subslice-shares
+group: Maps and slices
+habit: A subslice shares the array: writing through it changes the original
+code:
+a := []int{1, 2, 3, 4}
+s := a[1:3]
+s[0] = 9
+return strconv.Itoa(a[1])
+
+=== full-slice-expr
+group: Maps and slices
+habit: A full slice expression a[i:j:k] caps capacity, so append copies instead of overwriting
+code:
+a := []int{1, 2, 3}
+s := a[0:1:1]
+s = append(s, 9)
+return strconv.Itoa(a[1]) + " " + strconv.Itoa(s[1])
+
+=== slice-param-append
+group: Maps and slices
+habit: append inside a function doesn't change the caller's slice length
+code:
+s := make([]int, 1, 4)
+add := func(x []int) { x = append(x, 5) }
+add(s)
+return strconv.Itoa(len(s))
+
+=== copy-count
+group: Maps and slices
+habit: copy copies the shorter length and returns it
+code:
+dst := make([]int, 2)
+return strconv.Itoa(copy(dst, []int{1, 2, 3, 4, 5}))
+
+=== int8-overflow
+group: Numbers
+habit: Integers wrap around silently on overflow
+code:
+var x int8 = 127
+x++
+return strconv.Itoa(int(x))
+
+=== uint-underflow
+group: Numbers
+habit: Unsigned integers wrap below zero
+code:
+var u uint64
+u--
+return strconv.FormatUint(u, 10)
+
+=== shift-wrap
+group: Numbers
+habit: Shifting bits out of a fixed-size integer drops them
+code:
+var x uint8 = 1
+n := 8
+x <<= n
+return strconv.Itoa(int(x))
+
+=== int-size
+group: Numbers
+habit: int is 64 bits on a 64-bit machine
+code:
+return strconv.Itoa(strconv.IntSize) + " bits"
+
+=== int-div-negative
+group: Numbers
+habit: Integer division truncates toward zero, and % takes the dividend's sign
+code:
+a, b := -7, 2
+return strconv.Itoa(a/b) + " " + strconv.Itoa(a%b)
+
+=== float-to-int
+group: Numbers
+habit: Converting a float to an int truncates toward zero
+code:
+a, b := 2.9, -2.9
+return strconv.Itoa(int(a)) + " " + strconv.Itoa(int(b))
+
+=== float-const-sum
+group: Numbers
+habit: Constant arithmetic is exact: 0.1+0.2 written as constants is 0.3
+code:
+return strconv.FormatFloat(0.1+0.2, 'g', -1, 64)
+
+=== float-var-sum
+group: Numbers
+habit: float64 arithmetic rounds: 0.1+0.2 held in variables is not 0.3
+code:
+a, b := 0.1, 0.2
+return strconv.FormatFloat(a+b, 'g', -1, 64)
+
+=== float-div-zero
+group: Numbers
+habit: Float division by zero gives infinity, not a panic
+code:
+a, b := 1.0, 0.0
+return strconv.FormatFloat(a/b, 'g', -1, 64)
+
+=== nan-equal
+group: Numbers
+habit: NaN is not equal to itself
+code:
+n := math.NaN()
+return strconv.FormatBool(n == n)
+
+=== float-format-round
+group: Numbers
+habit: Formatting 1.005 to two places gives 1.00, because 1.005 isn't exact in binary
+code:
+return strconv.FormatFloat(1.005, 'f', 2, 64)
+
+=== parse-hex
+group: Numbers
+habit: strconv.ParseInt reads other bases
+code:
+n, _ := strconv.ParseInt("ff", 16, 64)
+return strconv.FormatInt(n, 10)
+
+=== atoi-error
+group: Errors and panics
+habit: strconv.Atoi on bad input returns an error saying what failed
+code:
+_, err := strconv.Atoi("12a")
+return err.Error()
+
+=== divide-by-zero
+group: Errors and panics
+habit: Integer division by zero panics, and recover catches it
+note: Both panic and both recover. Only the error text differs, so match on the panic, never on its message.
+code:
+return catch(func() string {
+	a, b := 1, 0
+	return strconv.Itoa(a / b)
+})
+
+=== index-out-of-range
+group: Errors and panics
+habit: Indexing past the end of a slice panics
+note: Both panic and both recover. Gno words it "slice index out of bounds: 5 (len=3)", so tests that match Go's exact message fail here.
+code:
+return catch(func() string {
+	s := []int{1, 2, 3}
+	i := 5
+	return strconv.Itoa(s[i])
+})
+
+=== nil-pointer
+group: Errors and panics
+habit: Dereferencing a nil pointer panics
+note: Both panic and both recover. Gno's message is shorter ("nil pointer dereference"), so match on the panic, never on its text.
+code:
+return catch(func() string {
+	type T struct{ n int }
+	var p *T
+	return strconv.Itoa(p.n)
+})
+
+=== defer-order
+group: Errors and panics
+habit: Deferred calls run last-in, first-out
+code:
+var out []string
+func() {
+	for i := 1; i <= 3; i++ {
+		defer func(n int) { out = append(out, strconv.Itoa(n)) }(i)
+	}
+}()
+return strings.Join(out, " ")
+
+=== defer-arg-eval
+group: Errors and panics
+habit: A deferred call's arguments are evaluated when defer runs, not when the call does
+code:
+out := ""
+func() {
+	x := 1
+	defer func(n int) { out = strconv.Itoa(n) }(x)
+	x = 2
+}()
+return out
+
+=== recover-named-return
+group: Errors and panics
+habit: A deferred recover can set a named result
+code:
+f := func() (n int) {
+	defer func() {
+		if recover() != nil {
+			n = 42
+		}
+	}()
+	panic("boom")
+}
+return strconv.Itoa(f())
+
+=== errors-new-equal
+group: Errors and panics
+habit: Two errors.New calls with the same text are different errors
+code:
+return strconv.FormatBool(errors.New("x") == errors.New("x"))
+
+=== errors-is-unwrap
+group: Errors and panics
+habit: errors.Is follows Unwrap to find a wrapped error
+code:
+base := errors.New("not found")
+var err error = &wrapped{base}
+return strconv.FormatBool(errors.Is(err, base)) + ", " + err.Error()
+
+=== string-len
+group: Strings
+habit: len counts bytes, not characters
+code:
+return strconv.Itoa(len("héllo")) + " bytes, " + strconv.Itoa(utf8.RuneCountInString("héllo")) + " runes"
+
+=== range-string
+group: Strings
+habit: Ranging over a string steps by rune, giving byte offsets
+code:
+var idx []string
+for i := range "héllo" {
+	idx = append(idx, strconv.Itoa(i))
+}
+return strings.Join(idx, " ")
+
+=== invalid-utf8
+group: Strings
+habit: Ranging over invalid UTF-8 gives the replacement rune U+FFFD
+code:
+for _, r := range "\xff" {
+	return strconv.Itoa(int(r))
+}
+return "no rune"
+
+=== bytes-copy
+group: Strings
+habit: Converting a string to []byte copies it, so the string never changes
+code:
+s := "hello"
+b := []byte(s)
+b[0] = 'j'
+return s + " " + string(b)
+
+=== rune-to-string
+group: Strings
+habit: string(rune) gives the character, not the number
+code:
+return string(rune(9731))
+
+=== string-compare
+group: Strings
+habit: Strings compare by bytes, so "Z" sorts before "a"
+code:
+return strconv.FormatBool("Z" < "a") + " " + strconv.FormatBool("apple" < "banana")
+
+=== sort-strings
+group: Strings
+habit: sort.Strings orders by byte value, capitals first
+code:
+s := []string{"pear", "Apple", "fig"}
+sort.Strings(s)
+return strings.Join(s, " ")
+
+=== to-upper
+group: Strings
+habit: strings.ToUpper maps rune by rune, so ß stays ß
+code:
+return strings.ToUpper("straße")
+
+=== fields-split
+group: Strings
+habit: strings.Fields drops empty parts; strings.Split keeps them
+code:
+return strconv.Itoa(len(strings.Fields(" a  b "))) + " " + strconv.Itoa(len(strings.Split(",a,", ",")))
+
+=== loop-var-capture
+group: Functions
+habit: Each loop iteration gets its own variable (Go 1.22 and later)
+code:
+var fs []func() int
+for i := 0; i < 3; i++ {
+	fs = append(fs, func() int { return i })
+}
+var out []string
+for _, f := range fs {
+	out = append(out, strconv.Itoa(f()))
+}
+return strings.Join(out, " ")
+
+=== closure-counter
+group: Functions
+habit: A closure keeps its own copy of the variables it captured
+code:
+next := func() func() int {
+	n := 0
+	return func() int { n++; return n }
+}()
+next()
+next()
+return strconv.Itoa(next())
+
+=== method-value
+group: Functions
+habit: A method value with a value receiver copies the receiver when it is taken
+code:
+c := counter{n: 1}
+f := c.get
+c.n = 2
+return strconv.Itoa(f())
+
+=== pointer-receiver
+group: Functions
+habit: A pointer-receiver method changes the original value
+code:
+c := counter{n: 1}
+c.inc()
+return strconv.Itoa(c.n)
+
+=== variadic
+group: Functions
+habit: A slice spreads into a variadic call with ...
+code:
+sum := func(xs ...int) int {
+	t := 0
+	for _, x := range xs {
+		t += x
+	}
+	return t
+}
+return strconv.Itoa(sum([]int{1, 2, 3}...))
+
+=== switch-fallthrough
+group: Functions
+habit: switch cases don't fall through unless you write fallthrough
+code:
+out := ""
+switch 1 {
+case 1:
+	out += "one "
+	fallthrough
+case 2:
+	out += "two "
+case 3:
+	out += "three"
+}
+return strings.TrimSpace(out)
+
+=== labeled-break
+group: Functions
+habit: A labeled break leaves the outer loop
+code:
+n := 0
+outer:
+for i := 0; i < 3; i++ {
+	for j := 0; j < 3; j++ {
+		if j == 1 {
+			break outer
+		}
+		n++
+	}
+}
+return strconv.Itoa(n)
+
+=== nil-interface
+group: Types
+habit: An interface holding a nil pointer is not nil
+code:
+type T struct{}
+var p *T
+var i interface{} = p
+return strconv.FormatBool(i != nil)
+
+=== type-assert-ok
+group: Types
+habit: A failed comma-ok type assertion gives the zero value instead of panicking
+code:
+var i interface{} = "text"
+n, ok := i.(int)
+return strconv.Itoa(n) + " " + strconv.FormatBool(ok)
+
+=== interface-equal
+group: Types
+habit: Interfaces holding equal values of the same type compare equal
+code:
+var a, b interface{} = 3, 3
+var c interface{} = int64(3)
+return strconv.FormatBool(a == b) + " " + strconv.FormatBool(a == c)
+
+=== embedded-method
+group: Types
+habit: An embedded struct's methods are promoted to the outer struct
+code:
+type outer struct{ counter }
+o := outer{counter{n: 4}}
+return strconv.Itoa(o.get())
+
+=== array-copy
+group: Types
+habit: Arrays are values: assigning one copies it
+code:
+a := [3]int{1, 2, 3}
+b := a
+b[0] = 9
+return strconv.Itoa(a[0])
+
+=== struct-copy
+group: Types
+habit: Assigning a struct copies it
+code:
+type P struct{ X int }
+a := P{1}
+b := a
+b.X = 2
+return strconv.Itoa(a.X)
+
+=== struct-equal
+group: Types
+habit: Structs with comparable fields compare with ==
+code:
+type P struct{ X, Y int }
+return strconv.FormatBool(P{1, 2} == P{1, 2})
+
+=== struct-map-key
+group: Types
+habit: A struct can be a map key
+code:
+type P struct{ X, Y int }
+m := map[P]string{{1, 2}: "found"}
+return m[P{1, 2}]
+
+=== iota
+group: Types
+habit: iota counts up inside a const block
+code:
+const (
+	A = iota * 10
+	B
+	C
+)
+return strconv.Itoa(A) + " " + strconv.Itoa(B) + " " + strconv.Itoa(C)
+
+=== sha256
+group: Standard library
+habit: crypto/sha256 gives the same hash as anywhere else
+code:
+sum := sha256.Sum256([]byte("gno"))
+return hex.EncodeToString(sum[:8])
+
+=== base64
+group: Standard library
+habit: encoding/base64 encodes as usual
+code:
+return base64.StdEncoding.EncodeToString([]byte("Same Go"))
+
+=== seeded-rand
+group: Standard library
+habit: A seeded PCG generator gives the same numbers every time
+note: Same numbers, different import: Go's generator is math/rand/v2, Gno's is math/rand with the same v2 API.
+code:
+r := rand.New(rand.NewPCG(1, 2))
+return strconv.Itoa(r.IntN(1000)) + " " + strconv.Itoa(r.IntN(1000))
+
+=== time-format
+group: Time
+habit: A fixed time formats the same way in RFC 3339
+code:
+return time.Date(2026, 12, 18, 1, 0, 0, 0, time.UTC).Format(time.RFC3339)
+
+=== time-zone
+group: Time
+habit: time.LoadLocation knows the IANA time zones
+code:
+loc, err := time.LoadLocation("Asia/Kolkata")
+if err != nil {
+	return "error: " + err.Error()
+}
+return time.Date(2026, 12, 18, 1, 0, 0, 0, time.UTC).In(loc).Format("15:04 MST")
+
+=== time-now-twice
+group: Time
+habit: time.Now reads the wall clock, so a later call returns a later time
+note: On chain, time.Now is the block's time: every call in one transaction or page view returns the same instant, so validators agree. Go's version sleeps 2 ms between the calls; Gno has no time.Sleep.
+code:
+a := time.Now()
+b := time.Now()
+return "second call later: " + strconv.FormatBool(b.After(a))
+go:
+a := time.Now()
+time.Sleep(2 * time.Millisecond)
+b := time.Now()
+return "second call later: " + strconv.FormatBool(b.After(a))
+
+=== _helpers
+group: -
+habit: Package-level declarations the experiments above use (methods can't be declared inside a function).
+code:
+type counter struct{ n int }
+
+func (c counter) get() int { return c.n }
+
+func (c *counter) inc() { c.n++ }
+
+type wrapped struct{ err error }
+
+func (w *wrapped) Error() string { return "wrapped: " + w.err.Error() }
+
+func (w *wrapped) Unwrap() error { return w.err }
