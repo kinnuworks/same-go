@@ -84,9 +84,9 @@ func renderHome(onlyDiff bool) string {
 	b.WriteString("[Only the differences](/r/" + name + ":diff) · [The Gno essentials](/r/" + name + ":gno) · [Plain text for AI agents](/r/" + name + ":llms.txt) · **[Test yourself: the eight-question check](/r/" + name + ":quiz)**\n\n")
 	header := "| | Go habit | Real Go | Gno, computed now |\n|---|---|---|---|\n"
 	line := func(r row) string {
-		mark := "same"
+		mark := "="
 		if !r.same {
-			mark = "**differs**"
+			mark = "**≠**"
 		}
 		return "| " + mark + " | [" + r.e.habit + "](/r/" + name + ":x/" + r.e.id + ") | " + cell(r.go_) + " | " + cell(r.gno) + " |\n"
 	}
