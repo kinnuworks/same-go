@@ -71,24 +71,40 @@ def context(cond):
 
 
 def ask(system, user):
+    """One answer, streamed (long answers can outlast a plain request). Retries
+    on rate limits, overload and dropped connections; the answer is the text only."""
     key = None
     for line in open(os.path.join(HERE, ".env")):
         if line.startswith("ANTHROPIC_API_KEY="):
             key = line.split("=", 1)[1].strip().strip('"')
-    body = json.dumps({"model": MODEL, "max_tokens": 16000, "system": system,
+    body = json.dumps({"model": MODEL, "max_tokens": 16000, "system": system, "stream": True,
                        "messages": [{"role": "user", "content": user}]}).encode()
-    for attempt in range(5):
+    for attempt in range(6):
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
             "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=600) as r:
-                d = json.load(r)
-                return "".join(c.get("text", "") for c in d["content"])
+            parts = []
+            with urllib.request.urlopen(req, timeout=300) as r:
+                for raw in r:
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line.startswith("data: "):
+                        continue
+                    ev = json.loads(line[6:])
+                    if ev.get("type") == "content_block_delta" and ev["delta"].get("type") == "text_delta":
+                        parts.append(ev["delta"]["text"])
+                    elif ev.get("type") == "error":
+                        raise ConnectionError(ev["error"].get("message", "stream error"))
+            return "".join(parts)
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 529) and attempt < 4:
+            if e.code in (429, 500, 529) and attempt < 5:
                 time.sleep(20 * (attempt + 1))
                 continue
             raise SystemExit(f"API error {e.code}: {e.read().decode()[:300]}")
+        except (TimeoutError, ConnectionError, urllib.error.URLError, OSError) as e:
+            if attempt < 5:
+                time.sleep(20 * (attempt + 1))
+                continue
+            raise SystemExit(f"connection failed: {e}")
 
 
 def grade(t, files):
