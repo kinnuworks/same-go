@@ -47,6 +47,10 @@ def parse():
         # snippets use the package-level types in _helpers instead.
         if e["id"] != "_helpers" and re.search(r"^\s*type\s", code, re.M):
             sys.exit(f"{e['id']}: declares a type inside the snippet; put it in _helpers")
+        # Same for a function literal with named results (set from a deferred
+        # recover): it goes in _helpers as a named function.
+        if e["id"] != "_helpers" and re.search(r"func\([^)]*\)\s*\(\w+ \w", code):
+            sys.exit(f"{e['id']}: a function literal with named results; put it in _helpers")
         out.append(e)
     ids = [e["id"] for e in out]
     if len(ids) != len(set(ids)):

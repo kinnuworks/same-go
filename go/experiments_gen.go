@@ -46,6 +46,21 @@ type point struct{ X, Y int }
 
 type outer struct{ counter }
 
+// recoverTo42 panics when asked to, and its deferred recover sets the named
+// result. It lives here because a function literal doing the same never gets
+// a verdict from the network's package approval oracle.
+func recoverTo42(fail bool) (n int) {
+	defer func() {
+		if recover() != nil {
+			n = 42
+		}
+	}()
+	if fail {
+		panic("boom")
+	}
+	return 1
+}
+
 func (w *wrapped) Error() string { return "wrapped: " + w.err.Error() }
 
 func (w *wrapped) Unwrap() error { return w.err }
@@ -225,18 +240,7 @@ var experiments = []struct {
 		return out
 	}},
 	{"recover-named-return", func() string {
-		f := func(fail bool) (n int) {
-			defer func() {
-				if recover() != nil {
-					n = 42
-				}
-			}()
-			if fail {
-				panic("boom")
-			}
-			return 1
-		}
-		return strconv.Itoa(f(true))
+		return strconv.Itoa(recoverTo42(true))
 	}},
 	{"errors-new-equal", func() string {
 		return strconv.FormatBool(errors.New("x") == errors.New("x"))
