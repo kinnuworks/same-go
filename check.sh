@@ -23,3 +23,13 @@ fi
 # committed results exactly (the realm shows these results next to Gno's).
 ( cd go && go vet ./... && go run . | diff -u go-results.json - )
 echo "check.sh: go side ok"
+
+# The realm: real Go's answers must be the ones go/gen.py writes, then gno lint and
+# every test and filetest must pass.
+export GNOROOT="${GNOROOT:-$HOME/src/gno}" PATH="$PATH:$HOME/.gno/bin"
+cp realm/samego/goresults.gno "${TMPDIR:-/tmp}/goresults.check"
+python3 -I go/gen.py
+gno fmt -w realm/samego/goresults.gno
+diff -u "${TMPDIR:-/tmp}/goresults.check" realm/samego/goresults.gno
+( cd realm && gno lint ./... && gno test ./... )
+echo "check.sh: realm ok"

@@ -23,7 +23,14 @@ type result struct {
 func catch(f func() string) (out string) {
 	defer func() {
 		if r := recover(); r != nil {
-			out = "panic: " + fmt.Sprint(r)
+			switch v := r.(type) {
+			case error:
+				out = "panic: " + v.Error()
+			case string:
+				out = "panic: " + v
+			default:
+				out = "panic: (other value)"
+			}
 		}
 	}()
 	return f()
