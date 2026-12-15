@@ -54,7 +54,7 @@ func TestRenderOtherPaths(t *testing.T) {
 	if out := Render("llms.txt"); !strings.Contains(out, "[SAME]") || strings.Contains(out, "|") {
 		t.Errorf("llms.txt should be plain text with verdicts: %s", out)
 	}
-	if out := Render("diff"); strings.Contains(out, "| same |") {
+	if out := Render("diff"); strings.Contains(out, "| = |") {
 		t.Errorf("diff page should list only differences")
 	}
 }
