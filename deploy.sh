@@ -40,7 +40,7 @@ deploy() { # deploy <pkgpath> <dir>
     -gas-fee "$1" -gas-wanted "$2" -max-deposit 50000000ugnot -chainid "$CHAIN" -remote "$RPC" "${@:3}" "${KEY[@]}" samego; }
   echo "simulating $pkg on $CHAIN"
   local sim used want fee
-  sim=$(tx 100000ugnot 80000000 -simulate only 2>&1) || { echo "$sim" >&2; exit 1; }
+  sim=$(tx 300000ugnot 300000000 -simulate only 2>&1) || { echo "$sim" >&2; exit 1; }
   echo "$sim" | grep -iE "gas|deposit|fee|storage" || true
   used=$(echo "$sim" | grep -iE "^GAS USED" | grep -oE "[0-9]+" | head -1)
   want=$(( ${used:-30000000} * 12 / 10 ))
