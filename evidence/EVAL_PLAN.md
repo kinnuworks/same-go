@@ -15,6 +15,7 @@ Does an AI model write Gno packages that pass their own tests more often when gi
 ## Data
 - Dataset: the pure packages with tests under examples/gno.land/p/ in github.com/gnolang/gno at tag v1.9.0 (120 _test.gno files on 15 Dec 2026), licence: GNO Network General Public License (repo LICENSE.md), downloaded by the rerun, never redistributed. Packages whose tests need a realm, a banker or network access are excluded by a rule fixed in evidence/tasks.py before any model call.
 - Version or hash: git tag v1.9.0 of gnolang/gno (released 14 Dec 2026); the rerun records the commit SHA it fetched.
+- Harness check (added 15 Dec 2026, before any model call): each task's original code is graded by the same harness first; tasks whose original code fails are dropped. Result: 42 of 46 test-slice tasks kept (4 gnorkle/message packages fail in isolation).
 - Split: by time. Test slice: packages whose directory first appears in the repo's history after 30 Jun 2026 (after the model's training cutoff, so it can't have memorised them). Building slice: packages that appear before that date, used only to write and check our page. The test slice's task files are never opened while writing the page.
 
 ## Baseline
