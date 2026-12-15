@@ -90,6 +90,12 @@ def q(s):
 
 
 def main():
+    import shutil
+    # Both generated files are formatted right after they are written; check the
+    # tools first so a missing one can't leave a half-written, unformatted file.
+    for tool in ("gofmt", "gno"):
+        if not shutil.which(tool):
+            sys.exit(f"{tool} not found on PATH: install it (see README, Run the checks) and run again")
     es = parse()
     helpers = next(e for e in es if e["id"] == "_helpers")["code"]
     es = [e for e in es if e["id"] != "_helpers"]
