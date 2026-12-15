@@ -56,7 +56,7 @@ To run your own copy locally: `gnodev local ./realm/samego ./realm/relay` (with 
 - Our own test transactions on Onyx (chain `onyx-1`), all from the deployer key, on v9:
   - The eight-question check: height 1886266, tx `9XZtbgfD53mf+vpwZ/6J/GYjQW9jHTQ0vtCDwlzuGtY=` (6 of 8, two wrong on purpose so the card lists them; sent with the form's "won't compile" answer).
   - Visit, direct: height 1886267, tx `r7Rei6U/BDpBTlPzjeWWOjw261w12vy44T6plO+F+jc=`. Caller and signer are both the deployer.
-  - Visit through the relay: height 1886269, tx `pmm0+XKdwWDEvP9+i8P8bupFnWIvR2DDC3HZaUFyy2M=`. The caller is the relay realm (`g19crq0m642gzc2m8296y095nlg4jfh24y7ndn64`); the signer is still the deployer, and the deployer's record shows "Visit 2 (1 through another realm)".
+  - Visit through the relay: height 1886269, tx `pmm0+XKdwWDEvP9+i8P8bupFnWIvR2DDC3HZaUFyy2M=`. The caller is the relay realm (`g19crq0m642gzc2m8296y095nlg4jfh24y7ndn64`); the signer is still the deployer, and the deployer's record counts it as their own Visit, marked "through another realm".
   - Write, sent twice (heights 1886272 and 1886274, the second tx `8/YCrIVIbhdXOscEJUnqiw+/73PLpHBu5kfdn19kDmc=`), stayed written. PanicAfterWrite: height 1886276, tx `1hpe6o+rnGjgNDh1V+Q8MQl8lvxhpdIoLrPHkkc6lB0=`, failed with "this panic undoes the write above it". The page reads `undone` 0, `writes` 2.
   - Recheck, twice: heights 1886275 and 1886279 (tx `YJ66/Xlsyy6MElarjRlE9R26MqYuV38S0nf9IdrOd6o=`). Both recorded 57 of 63 and the sha256 of Gno's answers `95fac9c04fbd`, the same digest v7 recorded at heights 1883366 and 1883373.
 
