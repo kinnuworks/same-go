@@ -65,6 +65,31 @@ func TestHomeExplainsHabitsAndPanicWording(t *testing.T) {
 	}
 }
 
+func TestHabitPageShowsTheCode(t *testing.T) {
+	out := Render("x/int8-overflow")
+	if !strings.Contains(out, "```go\n") || !strings.Contains(out, "var x int8 = 127") {
+		t.Errorf("habit page doesn't show the code that ran:\n%s", out)
+	}
+}
+
+// A path is never echoed in a way that lets it add Markdown of its own.
+func TestPathsCannotInjectMarkdown(t *testing.T) {
+	for _, p := range []string{"x/a` [Claim](https://evil.example) `", "nope` [Claim](https://evil.example) `", "quiz/g1` [Claim](https://evil.example) `", "quiz/"} {
+		out := Render(p)
+		if strings.Contains(out, "](https://evil.example)") {
+			t.Errorf("Render(%q) carries the injected link:\n%s", p, out)
+		}
+	}
+}
+
+// Text that contains backticks still renders as one code span.
+func TestCellWithBackticks(t *testing.T) {
+	got := cell("`cur` is a contextual keyword")
+	if got != "`` `cur` is a contextual keyword ``" {
+		t.Errorf("cell = %q", got)
+	}
+}
+
 func TestRenderOtherPaths(t *testing.T) {
 	if out := Render("x/int8-overflow"); !strings.Contains(out, "Integers wrap around") {
 		t.Errorf("x/int8-overflow: %s", out)
