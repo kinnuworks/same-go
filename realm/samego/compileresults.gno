@@ -24,6 +24,7 @@ var refusals = []refusal{
 	{"range-int", "for i := range 10 counts from 0 to 9 (Go 1.22)", "cannot range over 10 (untyped int constant): requires go1.22 or later", "Write the three-part loop: for i := 0; i < 10; i++."},
 	{"reflect", "reflect inspects a value's type at run time", "open $GNOROOT/gnovm/stdlibs/reflect: no such file or directory", "Use a type switch (switch v := x.(type))."},
 	{"select-chan", "select waits on several channels", "channels are not permitted", "Drop the channel. Nothing runs concurrently inside a transaction."},
+	{"sha256-new", "Hash in pieces with sha256.New, then Write and Sum", "undefined: sha256.New", "Join the pieces and call sha256.Sum256 once. Gno's crypto/sha256 has Sum256 only, with no streaming hash."},
 	{"shadow-builtin", "You can name a variable len", "builtin identifiers cannot be shadowed: len", "Rename the variable (n, count). Gno never lets a builtin name mean something else."},
 	{"slices-sort", "slices.Sort sorts a slice in place (Go 1.21)", "open $GNOROOT/gnovm/stdlibs/slices: no such file or directory", "Use the sort package: sort.Ints, sort.Strings, or sort.Sort with your own Less."},
 	{"sync-mutex", "sync.Mutex guards shared state", "open $GNOROOT/gnovm/stdlibs/sync: no such file or directory", "Drop the lock: there are no goroutines, so there is nothing to guard against."},

@@ -21,6 +21,7 @@ INSTEAD = {
     "os-getenv": "There is no environment or file system. Read chain facts from chain/runtime (ChainID, ChainHeight).",
     "complex-numbers": "Keep the real and imaginary parts as two float64 values.",
     "reflect": "Use a type switch (switch v := x.(type)).",
+    "sha256-new": "Join the pieces and call sha256.Sum256 once. Gno's crypto/sha256 has Sum256 only, with no streaming hash.",
     "cur-variable": "Use another name (c, now, current). In Gno, cur is only the first parameter of a crossing function: func F(cur realm).",
     "min-max": "Compare with if a < b. Gno's type checker rejects language features newer than Go 1.20.",
     "clear-builtin": "Assign a new empty map, or delete the keys in a loop.",

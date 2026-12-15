@@ -157,6 +157,7 @@ func renderHome(onlyDiff bool) string {
 		b.WriteString("<gno-details summary=\"" + g + ": " + strconv.Itoa(n) + " match\">\n\n" + header + t.String() + "\n</gno-details>\n\n")
 	}
 	b.WriteString(renderTx())
+	b.WriteString(renderRechecks())
 	b.WriteString("\n" + renderRefusals())
 	b.WriteString("\nEvery Gno answer above comes from the code in [experiments.gno](/r/" + name + "$source&file=experiments.gno), run by the chain on each page view. Real Go's answers come from the same snippets run with `go run` and are stored in [goresults.gno](/r/" + name + "$source&file=goresults.gno). Both halves are generated from one file, [snippets/experiments.txt](https://github.com/kinnuworks/same-go/blob/main/snippets/experiments.txt).\n")
 	return b.String()
