@@ -1,0 +1,2 @@
+module = "gno.land/p/samego/cc/syncmutex"
+gno = "0.9"

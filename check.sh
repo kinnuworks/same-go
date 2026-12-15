@@ -31,5 +31,8 @@ cp realm/samego/goresults.gno "${TMPDIR:-/tmp}/goresults.check"
 python3 -I go/gen.py
 gno fmt -w realm/samego/goresults.gno
 diff -u "${TMPDIR:-/tmp}/goresults.check" realm/samego/goresults.gno
+cp realm/samego/compileresults.gno "${TMPDIR:-/tmp}/compileresults.check"
+python3 -I compilecheck/gen.py
+diff -u "${TMPDIR:-/tmp}/compileresults.check" realm/samego/compileresults.gno
 ( cd realm && gno lint ./... && gno test ./... )
 echo "check.sh: realm ok"

@@ -36,7 +36,7 @@ func TestDifferencesHaveANote(t *testing.T) {
 
 func TestRenderHome(t *testing.T) {
 	out := Render("")
-	for _, want := range []string{"# Same Go", "Go habits give the same answer in Gno", "| | Go habit | Real Go | Gno, computed now |", "Habits that need a transaction"} {
+	for _, want := range []string{"# Same Go", "Go habits give the same answer in Gno", "| | Go habit | Real Go | Gno, computed now |", "Habits that need a transaction", "Go that won't compile here", "goroutines are not permitted"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("home page is missing %q", want)
 		}

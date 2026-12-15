@@ -92,6 +92,7 @@ func renderHome(onlyDiff bool) string {
 		}
 	}
 	b.WriteString("\n" + renderTx())
+	b.WriteString("\n" + renderRefusals())
 	b.WriteString("\nEvery Gno answer above comes from the code in [experiments.gno](/r/" + realmName() + "$source&file=experiments.gno), run by the chain on each page view. Real Go's answers come from the same snippets run with `go run` and are stored in [goresults.gno](/r/" + realmName() + "$source&file=goresults.gno).\n")
 	return b.String()
 }
@@ -141,5 +142,20 @@ func renderLLMs() string {
 		}
 	}
 	b.WriteString("\n" + txLLMs())
+	b.WriteString("\nGo that Gno's compiler rejects (exact gno lint error, then what to write instead):\n")
+	for _, r := range refusals {
+		b.WriteString("- " + r.habit + ". Gno: " + r.gnoError + ". Instead: " + r.instead + "\n")
+	}
+	return b.String()
+}
+
+func renderRefusals() string {
+	var b strings.Builder
+	b.WriteString("## Go that won't compile here\n\n")
+	b.WriteString("Real Go compiles each of these. Gno's compiler rejects them; the error is the exact text `gno lint` printed. The snippets are in the project's compilecheck folder, and its checks rerun both compilers.\n\n")
+	b.WriteString("| Go habit | Gno's compiler says | Write this instead |\n|---|---|---|\n")
+	for _, r := range refusals {
+		b.WriteString("| " + r.habit + " | " + cell(r.gnoError) + " | " + r.instead + " |\n")
+	}
 	return b.String()
 }
