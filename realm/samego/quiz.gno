@@ -118,7 +118,7 @@ func Quiz(cur realm, q1, q2, q3, q4, q5, q6, q7, q8 string) string {
 	}
 	scores.Set(addr, s)
 	place(s)
-	record(addr, "quiz")
+	record(kindQuiz, false)
 	return "You got " + strconv.Itoa(right) + " of " + strconv.Itoa(len(quizIDs)) + ". Your card: /r/" + realmName() + ":quiz/" + addr
 }
 

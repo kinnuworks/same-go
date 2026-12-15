@@ -36,14 +36,14 @@ func Visit(cur realm) string {
 		visits = visits[len(visits)-10:]
 	}
 	totalVisits++
-	record(v.caller, "visit")
+	record(kindVisit, v.caller != v.origin)
 	return "recorded: caller " + v.caller
 }
 
 // Write increments a counter that stays written after the transaction.
 func Write(cur realm) int {
 	writes++
-	record(cur.Previous().Address().String(), "write")
+	record(kindWrite, false)
 	return writes
 }
 
