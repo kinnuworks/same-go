@@ -1,0 +1,81 @@
+{
+  "go_version": "go1.27.1",
+  "results": [
+    {
+      "id": "map-order",
+      "result": "order changes between loops"
+    },
+    {
+      "id": "int8-overflow",
+      "result": "-128"
+    },
+    {
+      "id": "int-size",
+      "result": "64 bits"
+    },
+    {
+      "id": "divide-by-zero",
+      "result": "panic: runtime error: integer divide by zero"
+    },
+    {
+      "id": "nil-map-write",
+      "result": "panic: assignment to entry in nil map"
+    },
+    {
+      "id": "append-alias",
+      "result": "2"
+    },
+    {
+      "id": "string-len",
+      "result": "6 bytes, 5 runes"
+    },
+    {
+      "id": "range-string",
+      "result": "0 1 3 4 5"
+    },
+    {
+      "id": "defer-order",
+      "result": "3 2 1"
+    },
+    {
+      "id": "recover-named-return",
+      "result": "42"
+    },
+    {
+      "id": "loop-var-capture",
+      "result": "0 1 2"
+    },
+    {
+      "id": "nil-interface",
+      "result": "true"
+    },
+    {
+      "id": "float-const-sum",
+      "result": "0.3"
+    },
+    {
+      "id": "float-var-sum",
+      "result": "0.30000000000000004"
+    },
+    {
+      "id": "array-copy",
+      "result": "1"
+    },
+    {
+      "id": "struct-equal",
+      "result": "true"
+    },
+    {
+      "id": "sort-strings",
+      "result": "Apple fig pear"
+    },
+    {
+      "id": "iota",
+      "result": "0 10 20"
+    },
+    {
+      "id": "time-now-twice",
+      "result": "second call later: true"
+    }
+  ]
+}
