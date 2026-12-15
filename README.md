@@ -35,12 +35,15 @@ You need Go and the Gno tools at v1.9.0, with `GNOROOT` pointing at a v1.9.0 che
 ./check.sh
 ```
 
+[![check](https://github.com/kinnuworks/same-go/actions/workflows/check.yml/badge.svg)](https://github.com/kinnuworks/same-go/actions/workflows/check.yml) GitHub Actions runs it on every push, on a clean machine with Go 1.27.1 and the Gno tools built from the v1.9.0 tag.
+
 It regenerates both halves of every experiment from `snippets/experiments.txt` and diffs them, reruns real Go and diffs its answers, reruns `gno lint` and `go vet` on every won't-compile case and diffs the errors, then runs the realms' tests and filetests.
 
 To run your own copy locally: `gnodev local ./realm/samego ./realm/relay` (with `GNOROOT` set as above), then open http://localhost:8888/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego. `./deploy.sh` is the maintainer's script: it publishes under our address with our key.
 
 ## Check it yourself
 
+- Every check, run on a clean machine on every push: [GitHub Actions](https://github.com/kinnuworks/same-go/actions/workflows/check.yml).
 - The realm's source on chain: add `$source` to the page URL.
 - Every Gno answer comes from code in `experiments.gno`, and every Go answer from `go run ./go`. Both are generated from the same snippet file, and `./check.sh` fails if they drift apart.
 - Our own test transactions on Onyx (chain `onyx-1`), all from the deployer key:

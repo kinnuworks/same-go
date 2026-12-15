@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.27.1"
+          cache: false
       - name: Install the Gno tools at v1.9.0
         run: |
           git clone --depth 1 --branch v1.9.0 https://github.com/gnolang/gno "$HOME/src/gno"
