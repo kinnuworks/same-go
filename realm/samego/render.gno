@@ -47,7 +47,8 @@ func cell(s string) string {
 }
 
 // Render serves the page. Paths: "" (every experiment), "diff" (only the
-// differences), "x/<id>" (one experiment), "llms.txt" (plain text for AI agents).
+// differences), "x/<id>" (one experiment), "llms.txt" (plain text for AI agents),
+// "quiz" (the eight-question check) and "quiz/<address>" (one address's score).
 func Render(path string) string {
 	switch {
 	case path == "":
@@ -56,6 +57,10 @@ func Render(path string) string {
 		return renderHome(true)
 	case path == "llms.txt":
 		return renderLLMs()
+	case path == "quiz":
+		return renderQuiz()
+	case strings.HasPrefix(path, "quiz/"):
+		return renderCard(strings.TrimPrefix(path, "quiz/"))
 	case strings.HasPrefix(path, "x/"):
 		return renderOne(strings.TrimPrefix(path, "x/"))
 	}
@@ -76,7 +81,7 @@ func renderHome(onlyDiff bool) string {
 	if onlyDiff {
 		b.WriteString("Showing only the differences. [Show every experiment](/r/" + realmName() + ")\n\n")
 	} else {
-		b.WriteString("Differences first. [Only the differences](/r/" + realmName() + ":diff) · [Plain text for AI agents](/r/" + realmName() + ":llms.txt)\n\n")
+		b.WriteString("Differences first. [Only the differences](/r/" + realmName() + ":diff) · [Plain text for AI agents](/r/" + realmName() + ":llms.txt) · **[Test yourself: the eight-question check](/r/" + realmName() + ":quiz)**\n\n")
 	}
 	b.WriteString("| | Go habit | Real Go | Gno, computed now |\n|---|---|---|---|\n")
 	for _, pass := range []bool{false, true} {

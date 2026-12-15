@@ -59,7 +59,7 @@ func renderTx() string {
 	b.WriteString("A page view can't show these: it has no caller and saves nothing. Each link opens a form that sends one transaction from your wallet.\n\n")
 	b.WriteString("| Go habit | What Gno does | Try it |\n|---|---|---|\n")
 	b.WriteString("| A package-level variable starts fresh every time the program runs | It is saved on chain between transactions: `totalVisits` is now **" + strconv.Itoa(totalVisits) + "** | [Visit](/r/" + name + "$help&func=Visit) |\n")
-	b.WriteString("| There is no caller: a Go function doesn't know who called it | `cur.Previous().Address()` is the address that called this realm" + lastCaller() + " | [Visit](/r/" + name + "$help&func=Visit) |\n")
+	b.WriteString("| There is no caller: a Go function doesn't know who called it | `cur.Previous().Address()` is whoever called this realm; `unsafe.OriginCaller()` is whoever signed. Call Visit yourself and both are you. Call it [through the relay realm](/r/" + name + "/relay) and the caller becomes the relay's address" + lastCaller() + " | [Visit](/r/" + name + "$help&func=Visit) · [Visit through the relay](/r/" + name + "/relay$help&func=Visit) |\n")
 	b.WriteString("| A write before a panic stays written unless you undo it | A panic fails the transaction and undoes every write in it: `undone` is **" + strconv.Itoa(undone) + "**, while `writes` is **" + strconv.Itoa(writes) + "** | [PanicAfterWrite](/r/" + name + "$help&func=PanicAfterWrite) · [Write](/r/" + name + "$help&func=Write) |\n")
 	return b.String()
 }
@@ -69,12 +69,26 @@ func lastCaller() string {
 		return ". No visits yet."
 	}
 	v := visits[len(visits)-1]
-	return ". Last visit: `" + v.caller + "` at block " + strconv.FormatInt(v.height, 10)
+	out := ". Last visit: `" + v.caller + "` at block " + strconv.FormatInt(v.height, 10)
+	if v.origin != v.caller {
+		out += ", signed by `" + v.origin + "`: a realm stood in the middle"
+	}
+	return out
+}
+
+// LastVisit says who made the latest Visit: the caller this realm saw, and
+// the signer of the transaction.
+func LastVisit() string {
+	if len(visits) == 0 {
+		return "no visits yet"
+	}
+	v := visits[len(visits)-1]
+	return "caller " + v.caller + ", signer " + v.origin
 }
 
 func txLLMs() string {
 	return "Transaction-only differences:\n" +
 		"- Package-level variables in a realm persist between transactions (Go: they reset every run).\n" +
-		"- A crossing function `func F(cur realm)` knows its caller: cur.Previous().Address() (Go: no caller identity).\n" +
+		"- A crossing function `func F(cur realm)` knows its caller: cur.Previous().Address() (Go: no caller identity). When another realm calls it, that is the calling realm's address; the signer is unsafe.OriginCaller() (import \"chain/runtime/unsafe\"). Call a crossing function from another realm as pkg.F(cross(cur)).\n" +
 		"- A panic fails the whole transaction and undoes every state write in it (Go: writes before a panic stay).\n"
 }

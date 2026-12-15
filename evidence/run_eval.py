@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Run the Same Go evaluation (evidence/EVAL_PLAN.md).
 
-  python3 -I evidence/run_eval.py reference            # harness check: original code must pass
-  python3 -I evidence/run_eval.py run none|docs|ours    # one condition, test slice
+  python3 -I evidence/run_eval.py reference [build]    # harness check: original code must pass
+  python3 -I evidence/run_eval.py run none|docs|ours [build]   # one condition, test slice
+                                                      # ("build": the building slice, for writing the page)
   python3 -I evidence/run_eval.py report                # pass rates and paired intervals
 
 Each task shows the model a package's path, doc comment, exported API (bodies
@@ -22,9 +23,16 @@ MODEL = os.environ.get("EVAL_MODEL", "claude-sonnet-5-5")
 DOCS = ["docs/resources/go-gno-compatibility.md", "docs/resources/effective-gno.md", "docs/resources/gno-interrealm.md"]
 
 
+SLICE = "test"
+
+
 def tasks():
     d = json.load(open(os.path.join(DATA, "tasks.json")))
-    return [t for t in d["tasks"] if t["slice"] == "test"]
+    return [t for t in d["tasks"] if t["slice"] == SLICE]
+
+
+def runfile(name):
+    return os.path.join(RUNS, (name if SLICE == "test" else f"{SLICE}-{name}") + ".jsonl")
 
 
 def pkg_files(t):
@@ -123,9 +131,9 @@ SYSTEM = ("You write Gno, the smart-contract language of Gno.land (an interprete
 def run(cond):
     os.makedirs(RUNS, exist_ok=True)
     ctx = context(cond)
-    out_path = os.path.join(RUNS, f"{cond}.jsonl")
+    out_path = runfile(cond)
     done = {json.loads(l)["dir"] for l in open(out_path)} if os.path.exists(out_path) else set()
-    ref = {r["dir"]: r for r in map(json.loads, open(os.path.join(RUNS, "reference.jsonl")))}
+    ref = {r["dir"]: r for r in map(json.loads, open(runfile("reference")))}
     for t in tasks():
         if t["dir"] in done or not ref.get(t["dir"], {}).get("passed"):
             continue
@@ -144,7 +152,7 @@ def run(cond):
 
 def reference():
     os.makedirs(RUNS, exist_ok=True)
-    with open(os.path.join(RUNS, "reference.jsonl"), "w") as fh:
+    with open(runfile("reference"), "w") as fh:
         for t in tasks():
             files = {os.path.basename(p): open(p).read() for p in pkg_files(t)
                      if not is_test(p) and os.path.dirname(p) == os.path.join(GNOROOT, t["dir"])}
@@ -180,6 +188,9 @@ def report():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if sys.argv[-1] == "build":
+        SLICE = "build"
+        sys.argv.pop()
     if cmd == "reference":
         reference()
     elif cmd == "run" and len(sys.argv) == 3:
