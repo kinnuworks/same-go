@@ -4,7 +4,7 @@ Same Go runs 63 Go habits twice, once in real Go and once on the Gno.land chain,
 
 Gno.land says that if you can read Go, you can read and write Gno. Same Go puts that to the test on chain: the realm runs every experiment while the page loads, the transaction experiments need a caller and a rollback that only a chain has, and the list of Go that won't compile comes straight from Gno's own compiler.
 
-- Gno.land testnet (Onyx): https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v2 (submitted; waiting for the network's package approval)
+- Gno.land testnet (Onyx): https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v5
 - Gno.land mainnet: link added after the mainnet deploy
 
 ## Try it in 30 seconds
@@ -44,6 +44,11 @@ To deploy your own copy: `./deploy.sh onyx v2` (needs a funded key in `.kit/gnok
 
 - The realm's source on chain: add `$source` to the page URL.
 - Every Gno answer comes from code in `experiments.gno`, and every Go answer from `go run ./go`. Both are generated from the same snippet file, and `./check.sh` fails if they drift apart.
+- Our own test transactions on Onyx (chain `onyx-1`), all from the deployer key:
+  - Visit, direct: height 1880326, tx `DdW27Tia4gAFpaUNYDo6B1fnyazOI/zsG1nzZG1uKHY=`. Caller and signer are both the deployer.
+  - Visit through the relay: height 1880327, tx `SjDQVK+lYMsERwV2PPiZ0NuNGlnJlK9MC9QxfGtnU0k=`. The caller is the relay realm (`g1zg6y5el7drwguvca2md8rgs5nfv6rny6z5mhn4`); the signer is still the deployer.
+  - The eight-question check: height 1880328, tx `6fkTt/QDNHcnJbV0N7zi4zevqwuYg5KyJPRWA8nwOgs=` (6 of 8, two wrong on purpose so the card lists them).
+  - PanicAfterWrite: height 1880332, tx `y/P0wvrlEN9h5REp+9ZmzyuMTBFgUsHa73as5oxRVz8=`, failed with "this panic undoes the write above it". Write, sent twice (the second at height 1880343, tx `nb3EMuYNQNSIDw2+GiK3XS0PUB3z1QrBsaDj/RH1DJM=`), stayed written. The page now reads `undone` 0, `writes` 2.
 
 ## What doesn't work yet
 
