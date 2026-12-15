@@ -1,0 +1,26 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Real Go's answers in go/go-results.json were recorded with this release.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.1"
+      - name: Install the Gno tools at v1.9.0
+        run: |
+          git clone --depth 1 --branch v1.9.0 https://github.com/gnolang/gno "$HOME/src/gno"
+          cd "$HOME/src/gno"
+          GOBIN="$HOME/.gno/bin" go install ./gnovm/cmd/gno
+          "$HOME/.gno/bin/gno" version || true
+      - name: ./check.sh
+        env:
+          GNOROOT: /home/runner/src/gno
+        run: ./check.sh
