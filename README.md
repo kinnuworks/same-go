@@ -1,10 +1,14 @@
 # Same Go
 
+![Same Go: which Go works in Gno? 57 of 63 Go habits give the same answer and 6 differ, plus 20 pieces of Go that won't compile, shown above the live page on gno.land](images/readme-hero.png)
+
 Same Go runs 63 Go habits twice, once in real Go and once on the Gno.land chain, and shows you which ones still give the same answer.
 
 Gno.land says that if you can read Go, you can read and write Gno. Same Go puts that to the test on chain: the realm runs every experiment while the page loads, the transaction experiments need a caller and a rollback that only a chain has, and the list of Go that won't compile comes straight from Gno's own compiler.
 
 - Gno.land testnet (Onyx): https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v7
+
+![The live page: the chain computes the table as it loads, the 6 habits that differ come first, and one click opens a habit with real Go's answer, Gno's answer and the code the chain ran](images/same-go-loop.gif)
 
 ## Try it in 30 seconds
 

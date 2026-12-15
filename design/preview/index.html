@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Go: judge-facing images</title>
+<!--
+  The README hero, gallery thumbnail and social images are drawn from this page.
+  The product itself is the gnoweb page; every picture of it here is a real
+  screenshot of the live realm (design/tools/capture.cjs).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <span class="mark">Same Go</span>
+    <span class="where">A realm on gno.land</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero__copy">
+      <h1 class="hero__title"><span class="hero__name">Same Go</span><span class="hero__tag">Which Go works in Gno?</span></h1>
+      <p class="hero__lede">Each row is one Go habit, run twice: by real Go and by this chain, just now.</p>
+      <div class="readout" aria-label="Result">
+        <span class="chip chip--same"><b>57</b> of 63 same</span>
+        <span class="chip chip--diff"><b>6</b> differ</span>
+        <span class="chip chip--nope"><b>20</b> more won't compile</span>
+      </div>
+      <p class="hero__count">57 of 63 Go habits give the same answer in Gno.</p>
+    </div>
+
+    <figure class="win win--hero">
+      <figcaption class="win__bar">
+        <span class="win__path">gno.land/r/g1989…j20s3/samego/v7</span>
+        <span class="strip" aria-hidden="true"></span>
+        <span class="strip-key">63 habits: <i class="k k--same"></i>same <i class="k k--diff"></i>differs</span>
+      </figcaption>
+      <div class="win__body"><img class="shot-narrow" src="../shots/live-top-narrow.png" alt=""><img class="shot-wide" src="../shots/live-top.png" alt="The Same Go page on gno.land: the count of matching Go habits, then the six that differ, each with real Go's answer and Gno's answer computed by the chain."></div>
+    </figure>
+  </section>
+
+  <section class="more" id="result">
+    <div class="more__item">
+      <h2>Each answer comes from code you can read.</h2>
+      <p>One habit's page: real Go's answer, the chain's answer, and the code the chain just ran.</p>
+      <figure class="win"><figcaption class="win__bar"><span class="win__path">samego/v7:x/map-order</span></figcaption><div class="win__body"><img src="../shots/live-one.png" alt="One habit's page: map order, with real Go's answer, Gno's answer and the code that ran."></div></figure>
+    </div>
+    <div class="more__item">
+      <h2>Eight questions, one transaction.</h2>
+      <p>The chain scores you by running the experiments again.</p>
+      <figure class="win"><figcaption class="win__bar"><span class="win__path">samego/v7:quiz</span></figcaption><div class="win__body"><img src="../shots/live-quiz.png" alt="The eight-question check: a form that sends one transaction, then the board."></div></figure>
+    </div>
+  </section>
+</div>
+<script>
+  // The 63-cell strip in the window bar: one cell per habit, in the page's order
+  // (the 6 that differ are listed first on the page). Counts from the live page.
+  const strip = document.querySelector(".strip");
+  for (let i = 0; i < 63; i++) {
+    const c = document.createElement("i");
+    c.className = i < 6 ? "k k--diff" : "k k--same";
+    strip.appendChild(c);
+  }
+</script>
+</body>
+</html>

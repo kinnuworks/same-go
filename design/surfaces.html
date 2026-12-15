@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Same Go: judge-facing images</title>
+<!--
+  README hero, gallery thumbnail, social previews and the square logo, drawn
+  with the design's own tokens (theme.css) around real screenshots of the live
+  realm (shots/, made by tools/capture.cjs).
+  Render each [data-surface] element at 1x in a headless browser, one PNG each, into images/.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  body { padding: 40px; background: #777; display: grid; gap: 40px; justify-content: start; max-width: none; }
+  [data-surface] {
+    position: relative; overflow: hidden; isolation: isolate; text-align: center;
+    background:
+      radial-gradient(34% 30% at 24% 66%, rgb(201 138 102 / .22), transparent 72%),
+      radial-gradient(32% 28% at 78% 60%, rgb(176 170 160 / .40), transparent 72%),
+      radial-gradient(26% 22% at 52% 84%, rgb(215 116 53 / .10), transparent 72%),
+      radial-gradient(60% 40% at 50% 6%, rgb(255 255 255 / .75), transparent 70%),
+      var(--paper);
+    color: var(--ink);
+  }
+  .s-top { position: absolute; left: 56px; right: 56px; top: 40px; display: flex; justify-content: space-between; font-family: var(--font-ui); font-size: 20px; }
+  .s-top .mark { font-size: 22px; }
+  .s-title { margin: 0; font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1.04; }
+  .s-sub { margin: 0; font-family: var(--font-display); color: var(--ink); letter-spacing: -0.01em; line-height: 1.1; }
+  .s-lede { margin: 0 auto; color: var(--ink-2); max-width: 30ch; line-height: 1.45; }
+  .s-copy { position: absolute; left: 0; right: 0; display: grid; justify-items: center; }
+  .s-copy .readout { margin-top: 0; }
+  .s-copy .chip { height: auto; padding: .62em 1.3em; font-size: inherit; }
+  .s-win { position: absolute; padding: 0 16px 16px; }
+  .s-win .win__bar { height: 56px; font-size: 15px; padding: 0 6px; }
+  .s-win .win__body { border-radius: 6px; max-height: none; height: calc(100% - 56px); padding-top: 18px; }
+  .s-win .win__body img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .s-win .strip { grid-template-columns: repeat(63, 6px); gap: 3px; }
+  .s-win .strip .k { width: 6px; height: 6px; }
+  .s-win .strip-key { font-size: 15px; }
+  .s-win .strip-key .k { width: 9px; height: 9px; }
+
+  /* README hero, 2:1. The README's own "# Same Go" sits above it, so the headline is the question. */
+  .hero-img { width: 1600px; height: 800px; }
+  .hero-img .s-copy { top: 96px; gap: 22px; }
+  .hero-img .s-title { font-size: 76px; }
+  .hero-img .s-lede { font-size: 23px; }
+  .hero-img .readout { font-size: 19px; gap: 12px; }
+  .hero-img .s-win { left: 150px; right: 150px; top: 392px; bottom: -60px; }
+
+  /* Gallery thumbnail, 3:2: the name has to read at 320 px wide. */
+  .thumb { width: 1500px; height: 1000px; }
+  .thumb .s-copy { top: 84px; gap: 18px; }
+  .thumb .s-title { font-size: 132px; }
+  .thumb .s-sub { font-size: 54px; }
+  .thumb .readout { font-size: 24px; gap: 14px; margin-top: 12px; }
+  .thumb .s-win { left: 110px; right: 110px; top: 470px; bottom: -60px; }
+  .thumb .s-win .win__body img { content: url(shots/live-top-count.png); }
+
+  /* Social previews, 2:1 and 1.9:1. */
+  .social { width: 1280px; height: 640px; }
+  .og { width: 1200px; height: 630px; }
+  .social .s-copy, .og .s-copy { top: 56px; gap: 12px; }
+  .social .s-title, .og .s-title { font-size: 96px; }
+  .social .s-sub, .og .s-sub { font-size: 40px; }
+  .social .readout, .og .readout { font-size: 19px; gap: 10px; margin-top: 8px; }
+  .social .s-win, .og .s-win { left: 90px; right: 90px; top: 340px; bottom: -60px; }
+  .social .s-win .win__body img, .og .s-win .win__body img { content: url(shots/live-top-count.png); }
+
+  /* Square logo: 63 cells, one per Go habit, the 6 that differ in orange. */
+  .logo { width: 512px; height: 512px; display: grid; place-items: center; background: var(--paper); }
+  .logo .grid { display: grid; grid-template-columns: repeat(9, 30px); gap: 16px; }
+  .logo .grid i { width: 30px; height: 30px; border-radius: 50%; background: #1a1614; }
+  .logo .grid i.d { background: #d77435; }
+  .logo .name { position: absolute; bottom: 44px; left: 0; right: 0; font-family: var(--font-display); font-size: 52px; letter-spacing: -0.02em; line-height: 1; }
+  .logo .grid { margin-top: -64px; }
+</style>
+</head>
+<body>
+
+<section data-surface="readme-hero" class="hero-img">
+  <div class="s-top"><span class="mark">Same Go</span><span class="where">A realm on gno.land</span></div>
+  <div class="s-copy">
+    <h1 class="s-title">Which Go works in Gno?</h1>
+    <p class="s-lede">Each row is one Go habit, run twice: by real Go and by this chain, just now.</p>
+    <div class="readout"><span class="chip chip--same"><b>57</b> of 63 same</span><span class="chip chip--diff"><b>6</b> differ</span><span class="chip chip--nope"><b>20</b> more won't compile</span></div>
+  </div>
+  <figure class="win win--hero s-win"><figcaption class="win__bar"><span class="win__path">gno.land/r/g1989…j20s3/samego/v7</span><span class="strip"></span><span class="strip-key">63 habits: <i class="k k--same"></i>same <i class="k k--diff"></i>differs</span></figcaption><div class="win__body"><img src="shots/live-top-count.png" alt=""></div></figure>
+</section>
+
+<section data-surface="thumbnail" class="thumb">
+  <div class="s-copy">
+    <h1 class="s-title">Same Go</h1>
+    <p class="s-sub">Which Go works in Gno?</p>
+    <div class="readout"><span class="chip chip--same"><b>57</b> of 63 same</span><span class="chip chip--diff"><b>6</b> differ</span><span class="chip chip--nope"><b>20</b> more won't compile</span></div>
+  </div>
+  <figure class="win win--hero s-win"><figcaption class="win__bar"><span class="win__path">gno.land/r/g1989…j20s3/samego/v7</span><span class="strip"></span><span class="strip-key">63 habits: <i class="k k--same"></i>same <i class="k k--diff"></i>differs</span></figcaption><div class="win__body"><img src="shots/live-top-count.png" alt=""></div></figure>
+</section>
+
+<section data-surface="social-github" class="social">
+  <div class="s-copy">
+    <h1 class="s-title">Same Go</h1>
+    <p class="s-sub">Which Go works in Gno?</p>
+    <div class="readout"><span class="chip chip--same"><b>57</b> of 63 same</span><span class="chip chip--diff"><b>6</b> differ</span><span class="chip chip--nope"><b>20</b> more won't compile</span></div>
+  </div>
+  <figure class="win win--hero s-win"><figcaption class="win__bar"><span class="win__path">gno.land/r/g1989…j20s3/samego/v7</span><span class="strip"></span><span class="strip-key">63 habits: <i class="k k--same"></i>same <i class="k k--diff"></i>differs</span></figcaption><div class="win__body"><img src="shots/live-top-count.png" alt=""></div></figure>
+</section>
+
+<section data-surface="social-og" class="og">
+  <div class="s-copy">
+    <h1 class="s-title">Same Go</h1>
+    <p class="s-sub">Which Go works in Gno?</p>
+    <div class="readout"><span class="chip chip--same"><b>57</b> of 63 same</span><span class="chip chip--diff"><b>6</b> differ</span><span class="chip chip--nope"><b>20</b> more won't compile</span></div>
+  </div>
+  <figure class="win win--hero s-win"><figcaption class="win__bar"><span class="win__path">gno.land/r/g1989…j20s3/samego/v7</span><span class="strip"></span><span class="strip-key">63 habits: <i class="k k--same"></i>same <i class="k k--diff"></i>differs</span></figcaption><div class="win__body"><img src="shots/live-top-count.png" alt=""></div></figure>
+</section>
+
+<section data-surface="logo" class="logo">
+  <div class="grid" aria-hidden="true"></div>
+  <div class="name">Same Go</div>
+</section>
+
+<script>
+  // One cell per Go habit, in the page's order: the 6 that differ come first.
+  for (const strip of document.querySelectorAll(".strip")) {
+    for (let i = 0; i < 63; i++) {
+      const c = document.createElement("i");
+      c.className = i < 6 ? "k k--diff" : "k k--same";
+      strip.appendChild(c);
+    }
+  }
+  const g = document.querySelector(".logo .grid");
+  for (let i = 0; i < 63; i++) {
+    const c = document.createElement("i");
+    if (i < 6) c.className = "d";
+    g.appendChild(c);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+/* The look of Same Go's judge-facing images, built on Antimetal's design system
+   (measured 15 Dec 2026, design/refs/antimetal/spec.md). The owner picked it
+   on 16 Dec over MotherDuck and Eraser. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+img { display: block; max-width: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body);
+  font-weight: var(--weight-body); letter-spacing: var(--track-body);
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--gutter); position: relative; }
+
+/* Top line */
+.top { display: flex; justify-content: space-between; align-items: center; height: var(--h-top); font-family: var(--font-ui); font-size: 15px; }
+.mark { font-family: var(--font-mark); font-weight: var(--weight-mark); font-size: var(--fs-mark); letter-spacing: var(--track-mark); text-transform: var(--display-case); color: var(--ink); }
+.where { color: var(--ink-2); }
+
+/* Hero */
+.hero { position: relative; isolation: isolate; }
+.hero__title { margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--track-display); text-transform: var(--display-case); }
+.hero__title span { display: block; }
+.hero__lede { margin: var(--gap-lede) 0 0; color: var(--ink-2); font-size: var(--fs-lede); max-width: 34ch; }
+.hero__count { margin: 14px 0 0; font-size: 16px; color: var(--ink-2); }
+.readout { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.chip { display: inline-flex; align-items: center; gap: .4em; font-family: var(--font-ui); font-size: 16px; line-height: 1; }
+.chip b { font-weight: 600; }
+
+/* Window around a real screenshot */
+.win { margin: 0; overflow: hidden; background: var(--sheet); border-radius: var(--r-window); border: var(--win-border); box-shadow: var(--shadow-window); }
+.win__bar { display: flex; align-items: center; gap: 16px; padding: 0 16px; height: 44px; background: var(--bar-bg); color: var(--bar-fg); font-family: var(--font-mono); font-size: 13px; border-bottom: var(--bar-border); text-transform: var(--bar-case); }
+.win__path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win__body { background: #fff; }
+.win__body img { width: 100%; }
+.win--hero .win__body { max-height: var(--hero-win-h); overflow: hidden; }
+.shot-narrow { display: none; }
+@media (max-width: 760px) { .shot-narrow { display: block; } .shot-wide { display: none; } }
+
+.strip { display: grid; grid-template-columns: repeat(63, 5px); gap: 2px; margin-left: auto; }
+.k { display: inline-block; width: 5px; height: 5px; border-radius: var(--r-cell); }
+.k--same { background: var(--cell-same); }
+.k--diff { background: var(--cell-diff); }
+.strip-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; }
+.strip-key .k { width: 8px; height: 8px; }
+.strip-key .k--diff { margin-left: 6px; }
+
+/* Below the first screen */
+.more { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); padding: var(--gap-section) 0; }
+.more h2 { margin: 0; font-family: var(--font-heading); font-weight: var(--weight-heading); font-size: var(--fs-h2); line-height: 1.15; letter-spacing: var(--track-heading); text-transform: var(--display-case); }
+.more p { margin: 10px 0 24px; color: var(--ink-2); }
+.more .win__body { max-height: 520px; overflow: hidden; }
+
+@media (max-width: 760px) {
+  .more { grid-template-columns: 1fr; }
+  .strip, .strip-key { display: none; }
+}
+
+:root {
+  --paper: #f5f6f1; --sheet: #1a1614; --ink: #1a1614; --ink-2: #686663;
+  --font-display: "EB Garamond", serif; --weight-display: 400; --track-display: -0.02em; --lh-display: 1.08; --display-case: none;
+  --fs-display: clamp(40px, calc(40px + 22 * ((100vw - 375px) / 1065)), 62px);
+  --font-heading: "EB Garamond", serif; --weight-heading: 400; --track-heading: -0.01em; --fs-h2: 30px;
+  --font-body: "Geist", sans-serif; --fs-body: 17px; --lh-body: 1.55; --weight-body: 400; --track-body: 0;
+  --font-ui: "Geist", sans-serif; --font-mono: "Geist Mono", monospace;
+  --font-mark: "Geist", sans-serif; --weight-mark: 500; --fs-mark: 18px; --track-mark: -0.01em;
+  --fs-lede: 18px; --gap-lede: 18px;
+  --page-max: 1280px; --gutter: 48px; --gap-section: 96px; --h-top: 88px;
+  --r-window: 10px; --win-border: 0; --shadow-window: 0 18px 36px -14px rgb(48 68 88 / .25), 0 2px 4px rgb(28 42 57 / .07);
+  --bar-bg: #1a1614; --bar-fg: #aba9a6; --bar-border: 1px solid rgb(247 255 247 / .12); --bar-case: none;
+  --cell-same: #6b6763; --cell-diff: #d77435; --r-cell: 50%;
+  --hero-win-h: 560px;
+}
+.hero { text-align: center; padding-top: 40px; margin: 0 calc(-1 * var(--gutter)); padding-inline: var(--gutter);
+  background: radial-gradient(38% 30% at 26% 62%, rgb(201 138 102 / .20), transparent 72%), radial-gradient(34% 28% at 74% 58%, rgb(176 170 160 / .38), transparent 72%), radial-gradient(28% 22% at 52% 78%, rgb(215 116 53 / .09), transparent 72%), radial-gradient(60% 40% at 50% 10%, rgb(255 255 255 / .7), transparent 70%); }
+.hero__name { display: none; }
+.hero__lede { margin-inline: auto; }
+.readout { justify-content: center; }
+.chip { height: 44px; padding: 0 20px; border-radius: 999px; background: #1a1614; color: #f5f6f1; font-weight: 500; font-size: 15px; }
+.chip--same b { color: #f5f6f1; }
+.chip--diff, .chip--nope { background: #fff; color: #1a1614; box-shadow: inset 0 0 0 1px rgb(25 25 16 / .24); }
+.chip--diff b { color: #a9521d; }
+.win--hero { margin-top: 56px; padding: 0 14px 14px; }
+.win--hero .win__body { border-radius: 6px; }
+.win--hero .win__bar { padding: 0 4px; height: 52px; }
+.more .win { padding: 0 12px 12px; }
+.more .win__body { border-radius: 6px; }
+
