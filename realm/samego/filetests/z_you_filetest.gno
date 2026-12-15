@@ -24,7 +24,7 @@ func main(cur realm) {
 	println(strings.Contains(you, "| Write | 1 |"))
 	println(strings.Contains(you, "| Recheck | 1 |"))
 	println(strings.Contains(you, "| Eight-question check | 1 try, best 7 of 8 |"))
-	println(strings.Contains(you, "/samego:quiz/g1dmt3sa5ucvecxuhf3j6ne5r0e3z4x7h6c03xc0"))
+	println(strings.Contains(you, ":quiz/g1dmt3sa5ucvecxuhf3j6ne5r0e3z4x7h6c03xc0)"))
 	// Someone who has done nothing gets the ways to start.
 	none := samego.Render("you/" + bob.String())
 	println(strings.Contains(none, "hasn't sent a transaction here yet"))
