@@ -70,20 +70,24 @@ def context(cond):
     sys.exit("unknown condition " + cond)
 
 
+KEY_NAME = "ANTHROPIC_API_KEY"
+
+
 def ask(system, user):
     """One answer, streamed (long answers can outlast a plain request). Retries
     on rate limits, overload and dropped connections. Returns the text and the
     API's stop reason: "max_tokens" means the model used the whole output budget
     (thinking included), and that answer is graded as it stands."""
-    key = None
+    global KEY_NAME
+    keys = {}
     for line in open(os.path.join(HERE, ".env")):
-        if line.startswith("ANTHROPIC_API_KEY="):
-            key = line.split("=", 1)[1].strip().strip('"')
+        name, _, value = line.partition("=")
+        keys[name.strip()] = value.strip().strip('"')
     body = json.dumps({"model": MODEL, "max_tokens": 16000, "system": system, "stream": True,
                        "messages": [{"role": "user", "content": user}]}).encode()
     for attempt in range(6):
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
-            "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+            "x-api-key": keys[KEY_NAME], "anthropic-version": "2023-06-01", "content-type": "application/json"})
         try:
             parts, done, stop = [], False, None
             with urllib.request.urlopen(req, timeout=300) as r:
@@ -106,10 +110,16 @@ def ask(system, user):
                 raise ConnectionError("stream ended before message_stop")
             return "".join(parts), stop
         except urllib.error.HTTPError as e:
+            msg = e.read().decode()
+            # The same model through a second key, only when the first has no credit left.
+            if "credit balance is too low" in msg and KEY_NAME == "ANTHROPIC_API_KEY" and "ANTHROPIC_API_KEY_BACKUP" in keys:
+                KEY_NAME = "ANTHROPIC_API_KEY_BACKUP"
+                print("main API key out of credit; using the backup key", file=sys.stderr, flush=True)
+                continue
             if e.code in (429, 500, 529) and attempt < 5:
                 time.sleep(20 * (attempt + 1))
                 continue
-            raise SystemExit(f"API error {e.code}: {e.read().decode()[:300]}")
+            raise SystemExit(f"API error {e.code}: {msg[:300]}")
         except (TimeoutError, ConnectionError, urllib.error.URLError, OSError) as e:
             if attempt < 5:
                 time.sleep(20 * (attempt + 1))
