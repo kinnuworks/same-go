@@ -36,10 +36,21 @@ var (
 )
 
 // truth runs the question's experiment now and says what Gno does with it.
-func truth(id string) (answer, habit, detail string) {
+func truth(id string) (string, string, string) {
+	answer, habit, detail, ok := lookup(id)
+	if !ok {
+		panic("quiz question " + id + " is neither an experiment nor a refusal")
+	}
+	return answer, habit, detail
+}
+
+// lookup finds the question among the refusals and the experiments. A function
+// that ends in panic, with results, never gets a verdict from the network's
+// package approval oracle, so the panic lives in truth, inside an if.
+func lookup(id string) (answer, habit, detail string, ok bool) {
 	for _, r := range refusals {
 		if r.id == id {
-			return ansWontCompile, r.habit, "gno lint: " + r.gnoError
+			return ansWontCompile, r.habit, "gno lint: " + r.gnoError, true
 		}
 	}
 	for _, e := range experiments {
@@ -49,11 +60,11 @@ func truth(id string) (answer, habit, detail string) {
 		g := e.run()
 		want := goResults[e.id]
 		if g == want {
-			return ansSame, e.habit, "Go and Gno both give " + want
+			return ansSame, e.habit, "Go and Gno both give " + want, true
 		}
-		return ansDiffers, e.habit, "Go gives " + want + "; Gno gives " + g
+		return ansDiffers, e.habit, "Go gives " + want + "; Gno gives " + g, true
 	}
-	panic("quiz question " + id + " is neither an experiment nor a refusal")
+	return "", "", "", false
 }
 
 // Quiz scores your eight answers. Each answer is "same", "differs" or

@@ -42,6 +42,11 @@ def parse():
         for field in ("group", "habit"):
             if not e.get(field):
                 sys.exit(f"{e['id']}: missing {field}")
+        # A type declared inside a function stops the network's package approval
+        # oracle from ever giving a verdict (bisected on Onyx, 15 Dec 2026), so
+        # snippets use the package-level types in _helpers instead.
+        if e["id"] != "_helpers" and re.search(r"^\s*type\s", code, re.M):
+            sys.exit(f"{e['id']}: declares a type inside the snippet; put it in _helpers")
         out.append(e)
     ids = [e["id"] for e in out]
     if len(ids) != len(set(ids)):

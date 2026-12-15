@@ -51,6 +51,12 @@ func (c *counter) inc() { c.n++ }
 
 type wrapped struct{ err error }
 
+type box struct{ n int }
+
+type point struct{ X, Y int }
+
+type outer struct{ counter }
+
 func (w *wrapped) Error() string { return "wrapped: " + w.err.Error() }
 
 func (w *wrapped) Unwrap() error { return w.err }
@@ -316,8 +322,7 @@ var experiments = []experiment{
 		note:  "Both panic and both recover. Gno's message is shorter (\"nil pointer dereference\"), so match on the panic, never on its text.",
 		run: func() string {
 			return catch(func() string {
-				type T struct{ n int }
-				var p *T
+				var p *box
 				return strconv.Itoa(p.n)
 			})
 		},
@@ -352,15 +357,18 @@ var experiments = []experiment{
 		id: "recover-named-return", group: "Errors and panics",
 		habit: "A deferred recover can set a named result",
 		run: func() string {
-			f := func() (n int) {
+			f := func(fail bool) (n int) {
 				defer func() {
 					if recover() != nil {
 						n = 42
 					}
 				}()
-				panic("boom")
+				if fail {
+					panic("boom")
+				}
+				return 1
 			}
-			return strconv.Itoa(f())
+			return strconv.Itoa(f(true))
 		},
 	},
 	{
@@ -553,8 +561,7 @@ var experiments = []experiment{
 		id: "nil-interface", group: "Types",
 		habit: "An interface holding a nil pointer is not nil",
 		run: func() string {
-			type T struct{}
-			var p *T
+			var p *box
 			var i interface{} = p
 			return strconv.FormatBool(i != nil)
 		},
@@ -581,7 +588,6 @@ var experiments = []experiment{
 		id: "embedded-method", group: "Types",
 		habit: "An embedded struct's methods are promoted to the outer struct",
 		run: func() string {
-			type outer struct{ counter }
 			o := outer{counter{n: 4}}
 			return strconv.Itoa(o.get())
 		},
@@ -600,8 +606,7 @@ var experiments = []experiment{
 		id: "struct-copy", group: "Types",
 		habit: "Assigning a struct copies it",
 		run: func() string {
-			type P struct{ X int }
-			a := P{1}
+			a := point{X: 1}
 			b := a
 			b.X = 2
 			return strconv.Itoa(a.X)
@@ -611,17 +616,15 @@ var experiments = []experiment{
 		id: "struct-equal", group: "Types",
 		habit: "Structs with comparable fields compare with ==",
 		run: func() string {
-			type P struct{ X, Y int }
-			return strconv.FormatBool(P{1, 2} == P{1, 2})
+			return strconv.FormatBool(point{1, 2} == point{1, 2})
 		},
 	},
 	{
 		id: "struct-map-key", group: "Types",
 		habit: "A struct can be a map key",
 		run: func() string {
-			type P struct{ X, Y int }
-			m := map[P]string{{1, 2}: "found"}
-			return m[P{1, 2}]
+			m := map[point]string{{1, 2}: "found"}
+			return m[point{1, 2}]
 		},
 	},
 	{

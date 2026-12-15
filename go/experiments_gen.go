@@ -40,6 +40,12 @@ func (c *counter) inc() { c.n++ }
 
 type wrapped struct{ err error }
 
+type box struct{ n int }
+
+type point struct{ X, Y int }
+
+type outer struct{ counter }
+
 func (w *wrapped) Error() string { return "wrapped: " + w.err.Error() }
 
 func (w *wrapped) Unwrap() error { return w.err }
@@ -196,8 +202,7 @@ var experiments = []struct {
 	}},
 	{"nil-pointer", func() string {
 		return catch(func() string {
-			type T struct{ n int }
-			var p *T
+			var p *box
 			return strconv.Itoa(p.n)
 		})
 	}},
@@ -220,15 +225,18 @@ var experiments = []struct {
 		return out
 	}},
 	{"recover-named-return", func() string {
-		f := func() (n int) {
+		f := func(fail bool) (n int) {
 			defer func() {
 				if recover() != nil {
 					n = 42
 				}
 			}()
-			panic("boom")
+			if fail {
+				panic("boom")
+			}
+			return 1
 		}
-		return strconv.Itoa(f())
+		return strconv.Itoa(f(true))
 	}},
 	{"errors-new-equal", func() string {
 		return strconv.FormatBool(errors.New("x") == errors.New("x"))
@@ -345,8 +353,7 @@ var experiments = []struct {
 		return strconv.Itoa(n)
 	}},
 	{"nil-interface", func() string {
-		type T struct{}
-		var p *T
+		var p *box
 		var i interface{} = p
 		return strconv.FormatBool(i != nil)
 	}},
@@ -361,7 +368,6 @@ var experiments = []struct {
 		return strconv.FormatBool(a == b) + " " + strconv.FormatBool(a == c)
 	}},
 	{"embedded-method", func() string {
-		type outer struct{ counter }
 		o := outer{counter{n: 4}}
 		return strconv.Itoa(o.get())
 	}},
@@ -372,20 +378,17 @@ var experiments = []struct {
 		return strconv.Itoa(a[0])
 	}},
 	{"struct-copy", func() string {
-		type P struct{ X int }
-		a := P{1}
+		a := point{X: 1}
 		b := a
 		b.X = 2
 		return strconv.Itoa(a.X)
 	}},
 	{"struct-equal", func() string {
-		type P struct{ X, Y int }
-		return strconv.FormatBool(P{1, 2} == P{1, 2})
+		return strconv.FormatBool(point{1, 2} == point{1, 2})
 	}},
 	{"struct-map-key", func() string {
-		type P struct{ X, Y int }
-		m := map[P]string{{1, 2}: "found"}
-		return m[P{1, 2}]
+		m := map[point]string{{1, 2}: "found"}
+		return m[point{1, 2}]
 	}},
 	{"iota", func() string {
 		const (
