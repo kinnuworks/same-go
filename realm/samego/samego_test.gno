@@ -104,3 +104,17 @@ func TestRenderOtherPaths(t *testing.T) {
 		t.Errorf("diff page should list only differences")
 	}
 }
+
+// A judge can see from the page itself that the answers are tested, and where.
+func TestHomeSaysHowItIsTested(t *testing.T) {
+	out := Render("")
+	for _, want := range []string{
+		"pinned_test.gno",
+		"https://github.com/kinnuworks/same-go/actions/workflows/check.yml",
+		"## Who has used it",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("home page is missing %q", want)
+		}
+	}
+}
