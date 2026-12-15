@@ -11,6 +11,7 @@ type refusal struct {
 var refusals = []refusal{
 	{"clear-builtin", "clear empties a map in one call (Go 1.21)", "clear requires go1.21 or later", "Assign a new empty map, or delete the keys in a loop."},
 	{"complex-numbers", "complex128 is a built-in type", "name complex128 not defined in fileset with files [c.gno]", "Keep the real and imaginary parts as two float64 values."},
+	{"cur-variable", "A local variable named cur, short for current", "`cur` is a contextual keyword: it may only be declared as the first parameter of a crossing function", "Use another name (c, now, current). In Gno, cur is only the first parameter of a crossing function: func F(cur realm)."},
 	{"dot-import", "import . brings a package's names into scope", "dot imports not allowed in gno", "Import the package normally and qualify its names (strings.ToUpper)."},
 	{"encoding-json", "encoding/json marshals a struct", "open $GNOROOT/gnovm/stdlibs/encoding/json: no such file or directory", "Use the json package in gno.land/p/onbloc/json/v0, or build the string with strconv."},
 	{"fmt-import", "fmt.Sprintf builds a formatted string", "could not import fmt (unknown import path \"fmt\")", "Use strconv, strings, or the ufmt package (gno.land/p/nt/ufmt/v0) for Sprintf-style formatting."},
