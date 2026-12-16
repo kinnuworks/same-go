@@ -8,6 +8,7 @@ Gno.land says that if you can read Go, you can read and write Gno. Same Go puts 
 
 - Gno.land mainnet (`gnoland-1`): https://gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9
 - Gno.land testnet (Onyx), the same code: https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9
+- Demo video (2 min 11 s): https://youtu.be/atJkC74KyOY
 
 ![The live page: the chain computes the table as it loads, the 6 habits that differ come first, and one click opens a habit with real Go's answer, Gno's answer and the code the chain ran](images/same-go-loop.gif)
 
