@@ -6,7 +6,8 @@ Same Go runs 63 Go habits twice, once in real Go and once on the Gno.land chain,
 
 Gno.land says that if you can read Go, you can read and write Gno. Same Go puts that to the test on chain: the realm runs every experiment while the page loads, the transaction experiments need a caller and a rollback that only a chain has, and the list of Go that won't compile comes straight from Gno's own compiler.
 
-- Gno.land testnet (Onyx): https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9
+- Gno.land mainnet (`gnoland-1`): https://gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9
+- Gno.land testnet (Onyx), the same code: https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9
 
 ![The live page: the chain computes the table as it loads, the 6 habits that differ come first, and one click opens a habit with real Go's answer, Gno's answer and the code the chain ran](images/same-go-loop.gif)
 
@@ -14,10 +15,10 @@ Gno.land says that if you can read Go, you can read and write Gno. Same Go puts 
 
 1. Open the page. You don't need a wallet. The chain computes the table as the page loads and stamps it with the block height: 57 of the 63 habits give the same answer, and the 6 that don't are listed first. Each habit's page has the code that ran and a note on any difference.
 2. Click a habit to see real Go's answer and Gno's answer side by side.
-3. Open the [eight-question check](https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9:quiz). Pick same, differs or won't compile for each habit and send one transaction. The chain scores you by running the experiments again, and your best score goes on the board.
+3. Open the [eight-question check](https://gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9:quiz) (or [on Onyx](https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9:quiz), where test GNOT is free). Pick same, differs or won't compile for each habit and send one transaction. The chain scores you by running the experiments again, and your best score goes on the board.
 4. With a Gno wallet, click Visit, then Visit through the relay. Go has nothing like this: in Gno a function that changes state can ask who called it, and access checks are built on that answer. The first time you are both the caller and the signer. The second time the caller is the relay realm's address and you are only the signer.
 5. Open your own record at `:you/<your address>`: every Visit, Write, Recheck and quiz try your address signed, counted by the realm. A Visit through the relay counts for you and is marked as one.
-6. Open the [Gno essentials](https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9:gno) (ufmt, avl.Tree, crossing functions, tests), or the same as [plain text](https://onyx.testnets.gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9:llms.txt), ready to paste into an AI coding agent.
+6. Open the [Gno essentials](https://gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9:gno) (ufmt, avl.Tree, crossing functions, tests), or the same as [plain text](https://gno.land/r/g1989vursd4ypa488sj6sjcz2xfjamfy7g9j20s3/samego/v9:llms.txt), ready to paste into an AI coding agent.
 
 ## How it uses Gno
 
@@ -53,6 +54,11 @@ To run your own copy locally: `gnodev local ./realm/samego ./realm/relay` (with 
 - The realm's source on chain: add `$source` to the page URL.
 - Every Gno answer comes from code in `experiments.gno`, and every Go answer from `go run ./go`. Both are generated from the same snippet file, and `./check.sh` fails if they drift apart.
 - Every Gno answer is pinned by a test ([realm/samego/pinned_test.gno](realm/samego/pinned_test.gno)), so a chain upgrade that changes one fails the build. The realms have 23 test functions and 9 filetests, and `./check.sh` also reruns real Go and both compilers.
+- Our own test transactions on mainnet (chain `gnoland-1`), all from the deployer key, on v9 (deployed at height 2326616, tx `IjoQ1LHZGQCg9vXdtZfzuvC9cPev6nCE+XYqSW47TJ4=`):
+  - The eight-question check: height 2327789, tx `fyZs2D3UWa+DRiAUWxZY6CZhjJj3s/N3ckCLEOxMck4=` (6 of 8, the same answers as on Onyx).
+  - Write, sent twice: heights 2327998 and 2327999 (tx `2x8eP8krYfKQU12p3Y9SrW7GH6GcXtZaYLnl5NPpXKc=`). PanicAfterWrite: height 2328001, tx `nILO+/vjeVvsDdLt/Cb5ccYZOt7cNwHPx3XdyoTPNXo=`, failed with "this panic undoes the write above it". The page reads `undone` 0, `writes` 2.
+  - Recheck, twice: heights 2328000 and 2328002 (tx `eRHvsQ94gHM79mfBfRKKDq6CXwyKwzsv4X9JD32Y79E=`). Both recorded 57 of 63 and Gno's answers `95fac9c04fbd`, the same digest as on Onyx.
+  - Visit, direct: height 2328005, tx `tn+gfSF3HAhS5bVcQA+z3MC9DdQKs/Tlj4wLMhaGmIk=`. Visit through the relay (`.../samego/v9/relay`, live at 15:57 UTC): height 2328933, tx `NWOWRdrSRPxFQFWyr0jDrNzq0PW0lqEgtYb6Ff2jkDY=`. The caller is the relay realm (`g19crq0m642gzc2m8296y095nlg4jfh24y7ndn64`, the same address as on Onyx); the deployer's record reads Visit 2 (1 through another realm).
 - Our own test transactions on Onyx (chain `onyx-1`), all from the deployer key, on v9:
   - The eight-question check: height 1886266, tx `9XZtbgfD53mf+vpwZ/6J/GYjQW9jHTQ0vtCDwlzuGtY=` (6 of 8, two wrong on purpose so the card lists them; sent with the form's "won't compile" answer).
   - Visit, direct: height 1886267, tx `r7Rei6U/BDpBTlPzjeWWOjw261w12vy44T6plO+F+jc=`. Caller and signer are both the deployer.
